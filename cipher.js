@@ -1,0 +1,378 @@
+/* Codebusters Arcade — cipher engine (2026–27 Division C cipher list) */
+(function (G) {
+'use strict';
+const AZ = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', ES = 'ABCDEFGHIJKLMNÑOPQRSTUVWXYZ';
+const P25 = 'ABCDEFGHIKLMNOPQRSTUVWXYZ', BAC = 'ABCDEFGHIKLMNOPQRSTUWXYZ';
+const WORDS = () => G.CB_WORDS;
+
+function rng(seed) { let a = seed >>> 0; return function () { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function hash(s) { let h = 2166136261; for (const c of String(s)) { h ^= c.codePointAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
+const ri = (r, a, b) => a + Math.floor(r() * (b - a + 1));
+const pick = (r, arr) => arr[Math.floor(r() * arr.length)];
+function shuffle(r, a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const uniq = (s) => [...new Set(s)].join('');
+const keyed = (kw, alpha) => uniq([...kw].filter(c => alpha.includes(c)).join('') + alpha);
+const chunk = (a, n) => { const o = []; for (let i = 0; i < a.length; i += n) o.push(a.slice(i, i + n)); return o; };
+
+function norm(t, es) {
+  t = String(t).normalize('NFC').replace(/[‘’ʼ`´]/g, "'").replace(/[“”]/g, '"')
+    .replace(/[–—]/g, '-').replace(/…/g, '...').toUpperCase();
+  if (es) t = t.replace(/Ñ/g, '\u0001');
+  t = t.normalize('NFD').replace(/[̀-ͯ]/g, '');
+  if (es) t = t.replace(/\u0001/g, 'Ñ');
+  return t.replace(/\s+/g, ' ').trim();
+}
+const lettersOf = (t, alpha) => [...t].filter(c => alpha.includes(c)).join('');
+const ij = (s) => s.replace(/J/g, 'I');
+const EQ = {
+  same: (u, a) => u === a,
+  ij: (u, a) => u === a || (a === 'I' && u === 'J') || (a === 'J' && u === 'I'),
+  bacon: (u, a) => { const f = x => x === 'J' ? 'I' : x === 'V' ? 'U' : x; return !!u && f(u) === f(a); },
+};
+
+function prep(list, es) {
+  return list.map(q => ({ t: q.t, a: q.a || 'Unknown', n: lettersOf(norm(q.t, es), es ? ES : AZ).length }));
+}
+function trimTo(q, hi, es) {
+  const words = q.t.split(/\s+/); let out = [], n = 0;
+  for (const w of words) { const k = lettersOf(norm(w, es), es ? ES : AZ).length; if (n + k > hi && out.length) break; out.push(w); n += k; }
+  return { t: out.join(' '), a: q.a, n };
+}
+function pickQuote(r, lang, lo, hi, core) {
+  const src = lang === 'es' ? G.CB_BANK_ES : (core ? G.CB_CORE : G.CB_BANK_EN);
+  const pool = src.filter(q => q.n >= lo && q.n <= hi);
+  if (pool.length) return pick(r, pool);
+  const longer = src.filter(q => q.n > hi);
+  if (longer.length && lo <= hi) return trimTo(pick(r, longer), hi, lang === 'es');
+  let q = pick(r, src), t = q.t, a = q.a, n = q.n, g = 0;
+  while (n < lo && g++ < 6) { const q2 = pick(r, src); t += ' ' + q2.t; if (q2.a !== a) a += ' / ' + q2.a; n += q2.n; }
+  return { t, a, n };
+}
+function comboES(r, lo) {
+  const shorts = G.CB_BANK_ES.filter(q => q.n < lo && q.a === 'Refrán');
+  let parts = [], n = 0, g = 0;
+  while (n < lo && g++ < 6) { const q = pick(r, shorts); if (parts.includes(q)) continue; parts.push(q); n += q.n; }
+  return { t: parts.map(p => p.t).join(' '), a: 'Refranes', n };
+}
+const LEN = { short: [50, 85], medium: [85, 125], long: [125, 185] };
+const lenR = (len, d) => LEN[len] || d;
+
+function cellsFromText(text, alpha, enc) {
+  const words = []; let w = [];
+  for (const ch of text) {
+    if (ch === ' ') { if (w.length) { words.push(w); w = []; } continue; }
+    if (alpha.includes(ch)) w.push({ c: enc(ch), a: ch }); else w.push({ p: ch });
+  }
+  if (w.length) words.push(w);
+  return words;
+}
+function cribWord(r, text, alpha, min) {
+  const ws = [...new Set(text.split(' ').filter(w => !/'/.test(w)).map(w => lettersOf(w, alpha)).filter(w => w.length >= min))];
+  return ws.length ? pick(r, ws) : null;
+}
+function finish(P) {
+  P.cells = []; for (const w of P.words) for (const c of w) if (c.a !== undefined && !c.p) P.cells.push(c);
+  P.cells.forEach((c, i) => c.i = i);
+  if (P.answer == null) P.answer = P.cells.map(c => c.a).join('');
+  if (P.tol == null) P.tol = 2;
+  if (!P.eq) P.eq = 'same';
+  P.info = P.info || []; P.tags = P.tags || [];
+  return P;
+}
+
+/* ---------- Monoalphabetic: Aristocrat / Patristocrat / Xenocrypt ---------- */
+function makeSub(r, alpha, kind) {
+  const n = alpha.length;
+  if (kind === 'random') {
+    for (;;) { const s = shuffle(r, [...alpha]); if (s.every((c, i) => c !== alpha[i])) { const map = {}; [...alpha].forEach((c, i) => map[c] = s[i]); return { map, kind }; } }
+  }
+  for (let t = 0; t < 300; t++) {
+    const kw = pick(r, WORDS().KW), K = keyed(kw, alpha);
+    const shifts = shuffle(r, [...Array(n).keys()].filter(s => kind !== 'K3' || s > 0));
+    for (const s of shifts) {
+      const map = {};
+      for (let i = 0; i < n; i++) {
+        if (kind === 'K1') map[K[i]] = alpha[(i + s) % n];
+        else if (kind === 'K2') map[alpha[i]] = K[(i + s) % n];
+        else map[K[i]] = K[(i + s) % n];
+      }
+      if (Object.keys(map).every(c => map[c] !== c)) return { map, kw, kind, shift: s };
+    }
+  }
+  return makeSub(r, alpha, 'random');
+}
+function genSubst(r, o, kind, depth = 0) {
+  const es = kind === 'xeno', alpha = es ? ES : AZ;
+  let q;
+  if (es) q = r() < 0.55 ? comboES(r, 45) : pickQuote(r, 'es', 45, 130, false);
+  else if (kind === 'patri') q = pickQuote(r, 'en', ...lenR(o.len, [65, 115]), o.core);
+  else if (kind === 'timed') q = pickQuote(r, 'en', 70, 125, o.core);
+  else q = pickQuote(r, 'en', ...lenR(o.len, [60, 145]), o.core);
+  const text = norm(q.t, es);
+  const choices = kind === 'aristo' ? ['random', 'K1', 'K2', 'K3'] : ['random', 'K1', 'K2'];
+  let ak = o.alpha;
+  if (kind === 'timed') ak = 'random';
+  else if (!choices.includes(ak)) ak = pick(r, choices);
+  const PL = new Set(lettersOf(text, alpha));
+  let S = null;
+  for (let t = 0; t < 400; t++) {
+    S = makeSub(r, alpha, ak);
+    if (ak === 'random') break;
+    const CL = new Set([...PL].map(c => S.map[c]));
+    const ks = [...new Set(S.kw)];
+    const ok = ak === 'K1' ? ks.every(c => PL.has(c)) : ak === 'K2' ? ks.every(c => CL.has(c)) : ks.every(c => PL.has(c) && CL.has(c));
+    if (ok) break;
+    if (t === 399) { if (depth < 6) return genSubst(r, o, kind, depth + 1); ak = 'random'; S = makeSub(r, alpha, 'random'); }
+  }
+  const words = kind === 'patri'
+    ? chunk([...lettersOf(text, alpha)].map(ch => ({ c: S.map[ch], a: ch })), 5)
+    : cellsFromText(text, alpha, ch => S.map[ch]);
+  for (const w of words) for (const c of w) if (c.a) c.k = c.c;
+  const sol = {}; for (const p in S.map) sol[S.map[p]] = p;
+  const info = [];
+  if (ak !== 'random') info.push(['Answer', 'Solve it, then enter the keyword used to build the ' + ak + ' alphabet.']);
+  if (kind === 'timed') info.push(['Clock', 'Scored like the real timed question: bonus = 2 × (600 − seconds).']);
+  return finish({
+    type: kind, mode: 'sub', alpha, words, sol, quote: q, kw: ak === 'random' ? null : S.kw, kwAnswer: ak !== 'random', alphaKind: ak, shift: S.shift,
+    name: { aristo: 'Aristocrat', patri: 'Patristocrat', xeno: 'Xenocrypt', timed: 'Timed Aristocrat' }[kind],
+    tags: [ak === 'random' ? 'Random alphabet' : ak + ' alphabet'].concat(es ? ['Spanish'] : []),
+    base: { aristo: 250, timed: 200, patri: 450, xeno: 400 }[kind], par: { aristo: 420, timed: 600, patri: 780, xeno: 600 }[kind],
+    intro: kind === 'patri' ? 'Substitution cipher with spaces and punctuation removed; letters are in groups of five. No letter stands for itself.'
+      : kind === 'xeno' ? 'Spanish substitution cipher. The alphabet has 27 letters, including Ñ. Accents are dropped. No letter stands for itself.'
+        : 'Substitution cipher with spaces and punctuation kept. No letter stands for itself.',
+    info,
+  });
+}
+
+/* ---------- Baconian ---------- */
+function baconCode(ch) { const i = BAC.indexOf(ch === 'J' ? 'I' : ch === 'V' ? 'U' : ch); let s = ''; for (let b = 4; b >= 0; b--) s += (i >> b & 1) ? 'B' : 'A'; return s; }
+function genBacon(r, o) {
+  const q = pickQuote(r, 'en', 16, 34, o.core);
+  const text = norm(q.t), L = lettersOf(text, AZ);
+  const variant = pick(r, ['letters', 'letters', 'suits', 'shapes', 'arrows']);
+  const FAM = { suits: [['♠︎', '♣︎'], ['♥︎', '♦︎']], shapes: [['●', '■', '▲'], ['○', '□', '△']], arrows: [['↑', '↗', '↖'], ['↓', '↘', '↙']] };
+  let A, B;
+  if (variant === 'letters') { const s = shuffle(r, [...AZ]); A = s.slice(0, 13); B = s.slice(13); }
+  else { [A, B] = FAM[variant]; if (r() < 0.5) [A, B] = [B, A]; }
+  const cells = [...L].map(ch => { const ab = baconCode(ch); const g = [...ab].map(x => pick(r, x === 'A' ? A : B)); return { c: g.join(''), g, a: ch, ab }; });
+  const used = []; for (const c of cells) for (const s of c.g) if (!used.includes(s)) used.push(s);
+  const info = [];
+  if (variant === 'letters' || o.level === 'state') {
+    const first = text.split(' ').map(w => lettersOf(w, AZ)).filter(Boolean)[0] || '';
+    const crib = first.length >= 4 ? first : L.slice(0, 5);
+    info.push(['Crib', 'The plaintext begins with ' + crib + '.']);
+  }
+  return finish({
+    type: 'bacon', name: 'Baconian', mode: 'cell', words: cells.map(c => [c]), quote: q, eq: 'bacon',
+    tags: [variant === 'letters' ? 'Letter groups' : 'Symbol groups', '24-letter table'],
+    base: variant === 'letters' ? 400 : 300, par: 480, info,
+    syms: used.sort((x, y) => x.localeCompare(y)), symA: A, variant,
+    intro: 'Each plaintext letter is five symbols. Split the symbols into an A set and a B set, then read each group in the Baconian table (I/J and U/V share a code).',
+  });
+}
+
+/* ---------- Fractionated Morse ---------- */
+const MORSE = { A: '.-', B: '-...', C: '-.-.', D: '-..', E: '.', F: '..-.', G: '--.', H: '....', I: '..', J: '.---', K: '-.-', L: '.-..', M: '--', N: '-.', O: '---', P: '.--.', Q: '--.-', R: '.-.', S: '...', T: '-', U: '..-', V: '...-', W: '.--', X: '-..-', Y: '-.--', Z: '--..' };
+const UNMORSE = {}; for (const k in MORSE) UNMORSE[MORSE[k]] = k;
+const TRIP = []; for (const a of '.-x') for (const b of '.-x') for (const c of '.-x') { const t = a + b + c; if (t !== 'xxx') TRIP.push(t); }
+function fmDecode(m) {
+  let out = '', cur = '', lastX = false;
+  for (const s of m) {
+    if (s === 'x') { if (cur) { out += cur.includes('?') ? '?' : (UNMORSE[cur] || '#'); cur = ''; } else if (lastX && out && out[out.length - 1] !== ' ') out += ' '; lastX = true; }
+    else { cur += s; lastX = false; }
+  }
+  if (cur) out += cur.includes('?') ? '?' : (UNMORSE[cur] || '#');
+  return out.trim();
+}
+function genFrac(r, o) {
+  const q = pickQuote(r, 'en', ...lenR(o.len, [55, 105]).map((v, i) => i ? Math.min(v, 130) : v), o.core);
+  const text = norm(q.t), ws = text.split(' ').map(w => lettersOf(w, AZ)).filter(Boolean);
+  let m = ws.map(w => [...w].map(c => MORSE[c]).join('x')).join('xx'); while (m.length % 3) m += 'x';
+  const kw = pick(r, WORDS().KW), K = keyed(kw, AZ);
+  const cells = []; for (let i = 0; i < m.length; i += 3) { const t = m.slice(i, i + 3); const c = K[TRIP.indexOf(t)]; cells.push({ c, k: c, a: '', trip: t }); }
+  const sol = {}; TRIP.forEach((t, i) => sol[K[i]] = t);
+  const longw = ws.filter(w => w.length >= 4); const crib = longw.length ? pick(r, longw) : ws.join('').slice(0, 4);
+  return finish({
+    type: 'frac', name: 'Fractionated Morse', mode: 'fm', words: chunk(cells, 5), sol, quote: q, kw, answer: ws.join(''),
+    tags: ['Keyed alphabet', 'Crib ' + crib.length + ' letters'], base: 400, par: 900,
+    info: [['Crib', 'The plaintext contains the word ' + crib + '.']],
+    intro: 'The message was turned into Morse (x between letters, xx between words), cut into triplets, and each triplet was swapped for a letter of a keyed alphabet. Type a triplet like .-x under each letter.',
+  });
+}
+
+/* ---------- Cryptarithm ---------- */
+function solveCrypta(W, given, limit) {
+  const [A, B, C] = W, L = C.length; if (A.length > L || B.length > L) return [];
+  const asg = {}, used = new Set(), out = [];
+  for (const k in given) { asg[k] = given[k]; used.add(given[k]); }
+  const lead = new Set([A[0], B[0], C[0]]);
+  const at = (s, i) => i < s.length ? s[s.length - 1 - i] : null;
+  const setL = (l, d) => { if (d === 0 && lead.has(l)) return false; asg[l] = d; used.add(d); return true; };
+  const unset = (l) => { used.delete(asg[l]); delete asg[l]; };
+  function col(i, carry) {
+    if (out.length >= limit) return;
+    if (i === L) { if (carry === 0) out.push(Object.assign({}, asg)); return; }
+    const a = at(A, i), b = at(B, i), c = at(C, i);
+    const free = [...new Set([a, b].filter(x => x && asg[x] === undefined))];
+    (function rec(j) {
+      if (out.length >= limit) return;
+      if (j < free.length) { const l = free[j]; for (let d = 0; d < 10; d++) { if (used.has(d)) continue; if (!setL(l, d)) continue; rec(j + 1); unset(l); } return; }
+      const s = (a ? asg[a] : 0) + (b ? asg[b] : 0) + carry, dc = s % 10, nc = (s / 10) | 0;
+      if (asg[c] !== undefined) { if (asg[c] === dc) col(i + 1, nc); }
+      else if (!used.has(dc) && setL(c, dc)) { col(i + 1, nc); unset(c); }
+    })(0);
+  }
+  col(0, 0); return out;
+}
+function genCrypta(r, o) {
+  const list = G.CB_CRYPTA.filter(x => o.level === 'state' ? Object.keys(x[3]).length <= 1 : true);
+  const [A, B, C, given, opts] = pick(r, list.length ? list : G.CB_CRYPTA);
+  const sol = solveCrypta([A, B, C], given, 2)[0];
+  const words = shuffle(r, opts);
+  const phrase = [words[0]]; for (const w of words.slice(1)) { if (phrase.join('').length + w.length <= 13 && !phrase.includes(w)) { phrase.push(w); break; } }
+  const sub = r() < 0.35;
+  const cells = phrase.map(w => [...w].map(ch => ({ c: String(sol[ch]), k: String(sol[ch]), a: ch })));
+  const dsol = {}; for (const l in sol) dsol[String(sol[l])] = l;
+  const letters = [...new Set(A + B + C)].sort();
+  return finish({
+    type: 'crypta', name: 'Cryptarithm', mode: 'sub', sol: dsol, words: cells, tol: 0, eq: 'same',
+    lines: sub ? [C, B, A] : [A, B, C], op: sub ? '−' : '+', given, letters, csol: sol,
+    quote: { t: phrase.join(' '), a: 'Cryptarithm' }, tags: ['Base 10', sub ? 'Subtraction' : 'Addition'], base: 350, par: 600,
+    info: Object.keys(given).length ? [['Given', Object.keys(given).map(k => k + ' = ' + given[k]).join(', ')]] : [],
+    intro: 'Each letter is a different digit and no number starts with 0. Solve the equation, then use your digits to decode the numbers below into words.',
+  });
+}
+
+/* ---------- Porta ---------- */
+function portaEnc(p, k) { const pi = AZ.indexOf(p), ki = AZ.indexOf(k) >> 1; return pi < 13 ? AZ[13 + (pi + ki) % 13] : AZ[((pi - 13 - ki) % 13 + 13) % 13]; }
+function genPorta(r, o) {
+  const state = o.level === 'state';
+  const q = pickQuote(r, 'en', ...lenR(o.len, [55, 110]), o.core);
+  const L = lettersOf(norm(q.t), AZ);
+  const kw = pick(r, WORDS().KW.filter(w => w.length >= 4 && w.length <= 7));
+  const cells = [...L].map((ch, i) => ({ c: portaEnc(ch, kw[i % kw.length]), a: ch }));
+  const info = [];
+  if (state) { info.push(['Crib', 'The plaintext begins with ' + L.slice(0, Math.max(4, kw.length + 1)) + '.']); }
+  else info.push(['Keyword', kw]);
+  return finish({
+    type: 'porta', name: 'Porta', mode: 'cell', words: chunk(cells, 5), quote: q, kw: null, keyword: kw,
+    tags: [state ? 'Cryptanalysis' : 'Key given', 'Period ' + (state ? '?' : kw.length)], base: state ? 450 : 250, par: state ? 900 : 600, info,
+    intro: 'Each letter of the repeating keyword picks one row of the Porta table. The table is its own inverse, so decoding uses the same row as encoding.',
+  });
+}
+
+/* ---------- Complete Columnar ---------- */
+function genColumnar(r, o) {
+  const state = o.level === 'state';
+  const n = state ? ri(r, 5, 11) : ri(r, 4, 9);
+  const q = pickQuote(r, 'en', ...lenR(o.len, [50, 105]).map((v, i) => i ? Math.min(v, 130) : v), o.core);
+  const text = norm(q.t), plain = lettersOf(text, AZ);
+  let L = plain; while (L.length % n) L += 'X';
+  const rows = L.length / n, order = shuffle(r, [...Array(n).keys()]);
+  let cipher = ''; for (const col of order) for (let row = 0; row < rows; row++) cipher += L[row * n + col];
+  const cl = Math.min(plain.length, state ? Math.max(3, n - 3) : n - 1);
+  const starts = []; let pos = 0; for (const w of text.split(' ')) { const k = lettersOf(w, AZ).length; if (k && pos + cl <= plain.length) starts.push(pos); pos += k; }
+  const st = starts.length ? pick(r, starts) : 0, crib = plain.slice(st, st + cl);
+  const cells = [...plain].map(ch => ({ c: '', a: ch }));
+  return finish({
+    type: 'columnar', name: 'Complete Columnar', mode: 'cell', words: chunk(cells, 5), quote: q, cipher, n, rows, order,
+    tags: ['Transposition', (state ? 'Up to 11' : 'Up to 9') + ' columns'], base: state ? 450 : 400, par: 900,
+    info: [['Crib', 'The plaintext contains ' + crib + '.'], ['Note', 'Every column is full; X padding at the end is not part of the answer.']],
+    intro: 'The plaintext was written in rows under a keyword, then read off column by column in keyword order. Rebuild the grid and find the column order that shows the crib.',
+  });
+}
+
+/* ---------- Polybius helpers, Nihilist, Checkerboard ---------- */
+const sq25 = (kw) => keyed(ij(kw), P25);
+const coord = (S, ch) => { const i = S.indexOf(ch === 'J' ? 'I' : ch); return (((i / 5) | 0) + 1) * 10 + (i % 5) + 1; };
+function genNihilist(r, o) {
+  const state = o.level === 'state';
+  const q = pickQuote(r, 'en', ...lenR(o.len, [45, 100]).map((v, i) => i ? Math.min(v, 120) : v), o.core);
+  const L = ij(lettersOf(norm(q.t), AZ));
+  const polyKW = pick(r, WORDS().KW), key = pick(r, WORDS().KW.filter(w => w.length >= 3 && w.length <= 6 && w !== polyKW));
+  const S = sq25(polyKW);
+  const cells = [...L].map((ch, i) => ({ c: String(coord(S, ch) + coord(S, key[i % key.length])), a: ch }));
+  const info = [];
+  if (state) { info.push(['Crib', 'The plaintext begins with ' + L.slice(0, Math.min(L.length, 2 * key.length)) + '.']); }
+  else { info.push(['Polybius keyword', polyKW]); info.push(['Key', key]); }
+  return finish({
+    type: 'nihilist', name: 'Nihilist', mode: 'cell', words: chunk(cells, 5), quote: q, eq: 'ij', polyKW, key,
+    tags: [state ? 'Cryptanalysis' : 'Keys given', '5×5 Polybius'], base: state ? 450 : 300, par: state ? 1000 : 720, info,
+    intro: 'Each number is a plaintext letter\'s Polybius coordinates (row then column) plus the coordinates of a key letter. Subtract the key, then look up the square. I and J share a cell.',
+  });
+}
+function genChecker(r, o) {
+  const state = o.level === 'state';
+  const q = pickQuote(r, 'en', ...lenR(o.len, [45, 100]).map((v, i) => i ? Math.min(v, 120) : v), o.core);
+  const text = norm(q.t), L = ij(lettersOf(text, AZ));
+  const polyKW = pick(r, WORDS().KW), rowW = pick(r, WORDS().ISO5);
+  const colW = pick(r, WORDS().ISO5.filter(w => ![...w].some(c => rowW.includes(c))));
+  const S = sq25(polyKW), enc = ch => { const i = S.indexOf(ch); return rowW[(i / 5) | 0] + colW[i % 5]; };
+  const cells = [...L].map(ch => { const p = enc(ch); return { c: p, k: p, a: ch }; });
+  const sol = {}; for (const ch of P25) sol[enc(ch)] = ch;
+  const info = [];
+  if (state) { const w = cribWord(r, ij(text), AZ, 5); info.push(['Crib', 'The plaintext contains ' + (w || L.slice(0, 5)) + '.']); }
+  else info.push(['Polybius keyword', polyKW]);
+  return finish({
+    type: 'checker', name: 'Checkerboard', mode: 'sub', words: chunk(cells, 5), sol, quote: q, eq: 'ij', polyKW, rowW, colW,
+    tags: [state ? 'Cryptanalysis' : 'Polybius key given', 'Two 5-letter keywords'], base: state ? 500 : 350, par: state ? 1000 : 720, info,
+    intro: 'A keyed 5×5 square labels its rows with one 5-letter word and its columns with another. Each plaintext letter becomes row letter + column letter. I and J share a cell.',
+  });
+}
+
+/* ---------- Homophonic ---------- */
+function genHomo(r, o) {
+  const state = o.level === 'state';
+  const q = pickQuote(r, 'en', ...lenR(o.len, [60, 120]), o.core);
+  const text = ij(norm(q.t)), L = lettersOf(text, AZ);
+  const kw = pick(r, WORDS().ISO4), idx = ch => P25.indexOf(ch);
+  const num = (b, ch) => 25 * b + 1 + ((idx(ch) - idx(kw[b])) % 25 + 25) % 25;
+  const fmt = n => n === 100 ? '00' : String(n).padStart(2, '0');
+  const cells = [...L].map(ch => { const b = ri(r, 0, 3), k = fmt(num(b, ch)); return { c: k, k, a: ch, band: b }; });
+  const sol = {}; for (let b = 0; b < 4; b++) for (const ch of P25) sol[fmt(num(b, ch))] = ch;
+  const info = [];
+  if (state && r() < 0.5) {
+    const bs = shuffle(r, [0, 1, 2, 3]).slice(0, 2).sort();
+    info.push(['Given', bs.map(b => fmt(25 * b + 1) + '–' + fmt(25 * b + 25) + ' starts at ' + kw[b]).join('; ') + '.']);
+  } else {
+    let crib = null, pos = 0;
+    for (const w of shuffle(r, text.split(' ').filter(w => !/'/.test(w)))) { const lw = lettersOf(w, AZ); if (lw.length < 4) continue; const at = L.indexOf(lw); if (at < 0) continue; const bands = new Set(cells.slice(at, at + lw.length).map(c => c.band)); if (bands.size >= 2) { crib = lw; break; } }
+    if (!crib) { crib = L.slice(0, 6); }
+    info.push(['Crib', 'The plaintext contains ' + crib + '.']);
+  }
+  return finish({
+    type: 'homo', name: 'Homophonic', mode: 'sub', words: chunk(cells, 5), sol, quote: q, eq: 'ij', kw, hkw: kw,
+    tags: ['4-letter keyword', 'Numbers 01–00'], base: 450, par: 900, info,
+    intro: 'Numbers 01–100 (100 is written 00) are four bands of 25. Each band runs through the 25-letter alphabet (I/J together) starting at one keyword letter. Every letter has four possible numbers.',
+  });
+}
+
+const TYPES = [
+  { id: 'aristo', name: 'Aristocrat', glyph: 'QZX' },
+  { id: 'timed', name: 'Timed Aristocrat', glyph: '10:00' },
+  { id: 'patri', name: 'Patristocrat', glyph: 'QZXVB' },
+  { id: 'xeno', name: 'Xenocrypt', glyph: 'ÑAQ' },
+  { id: 'bacon', name: 'Baconian', glyph: 'ABBAB' },
+  { id: 'frac', name: 'Fractionated Morse', glyph: '.-x' },
+  { id: 'crypta', name: 'Cryptarithm', glyph: 'AB+C' },
+  { id: 'porta', name: 'Porta', glyph: 'AB·CD' },
+  { id: 'columnar', name: 'Complete Columnar', glyph: '|||' },
+  { id: 'nihilist', name: 'Nihilist', glyph: '45 67' },
+  { id: 'checker', name: 'Checkerboard', glyph: 'BK·RT' },
+  { id: 'homo', name: 'Homophonic', glyph: '07 58' },
+];
+const GEN = {
+  aristo: (r, o) => genSubst(r, o, 'aristo'), timed: (r, o) => genSubst(r, o, 'timed'), patri: (r, o) => genSubst(r, o, 'patri'),
+  xeno: (r, o) => genSubst(r, o, 'xeno'), bacon: genBacon, frac: genFrac, crypta: genCrypta, porta: genPorta,
+  columnar: genColumnar, nihilist: genNihilist, checker: genChecker, homo: genHomo,
+};
+function generate(type, seed, o) {
+  const r = rng(seed);
+  if (type === 'mix') type = pick(r, TYPES.map(t => t.id));
+  const P = GEN[type](r, o); P.seed = seed; P.level = o.level; P.type = P.type || type;
+  if (P.quote) P.quote = { t: P.quote.t, a: P.quote.a };
+  return P;
+}
+
+G.CB = { AZ, ES, P25, BAC, rng, hash, norm, lettersOf, keyed, sq25, coord, portaEnc, baconCode, MORSE, TRIP, fmDecode, solveCrypta, EQ, prep, TYPES, generate, shuffle, pick };
+})(typeof window !== 'undefined' ? window : globalThis);
