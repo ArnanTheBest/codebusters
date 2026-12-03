@@ -1,0 +1,41 @@
+CODEBUSTERS PRACTICE: PUT IT ONLINE AND USE IT OFFLINE
+=======================================================
+
+This folder is a complete website. It works offline after the first visit.
+
+OPTION A: Netlify Drop (fastest, no account needed to start)
+ 1. Unzip this file so you have the "codebusters-practice" folder.
+ 2. On a computer, go to https://app.netlify.com/drop
+ 3. Drag the whole "codebusters-practice" folder onto the page.
+ 4. You get a link ending in .netlify.app. Sign up (free) to keep the site;
+    unclaimed drops are temporary.
+ 5. To update later: drag the new folder onto your site's Deploys page.
+
+OPTION B: GitHub Pages (free, permanent)
+ 1. Make a free account at https://github.com and click New repository.
+    Name it, for example, codebusters. Make it Public. Create it.
+ 2. Click "uploading an existing file" (or Add file > Upload files) and drag in
+    EVERYTHING inside the "codebusters-practice" folder (index.html must be at the top level,
+    not inside another folder). Click Commit changes.
+ 3. Go to Settings > Pages. Under "Build and deployment", Source = "Deploy from a branch",
+    Branch = main, folder = / (root). Click Save.
+ 4. Wait a few minutes. Your site is at https://YOUR-USERNAME.github.io/codebusters/
+
+INSTALL IT AS AN APP (works offline)
+ Open your site link once while online, then:
+ - iPhone/iPad (Safari): Share button > Add to Home Screen.
+ - Android (Chrome): menu (three dots) > Install app (or Add to Home screen).
+ - Computer (Chrome/Edge): click the install icon at the right end of the address bar.
+ After that it opens like an app and works with no internet.
+ Progress is saved on each device.
+
+UPDATING
+ When you change any file, open sw.js and change  cbp-v1  to  cbp-v2  (then v3, ...).
+ That tells installed copies to download the new version. They pick it up the next
+ time they're opened online (sometimes it takes two opens).
+
+NOTES
+ - Offline, the app uses the 490 built-in English quotes and 100 Spanish ones. When online,
+   it also tries to load extra quotes from public quote packages and keeps a copy.
+ - Opening index.html by double-clicking it works for playing, but offline install only
+   works from a real web link (https).
