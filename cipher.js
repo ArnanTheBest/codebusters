@@ -109,7 +109,8 @@ function genSubst(r, o, kind, depth = 0) {
   else if (kind === 'timed') q = pickQuote(r, 'en', 70, 125, o.core);
   else q = pickQuote(r, 'en', ...lenR(o.len, [60, 145]), o.core);
   const text = norm(q.t, es);
-  const choices = kind === 'aristo' ? ['random', 'K1', 'K2', 'K3'] : ['random', 'K1', 'K2'];
+  const divB = o.div === 'B';
+  const choices = divB ? ['random', 'K1'] : kind === 'aristo' ? ['random', 'K1', 'K2', 'K3'] : ['random', 'K1', 'K2'];
   let ak = o.alpha;
   if (kind === 'timed') ak = 'random';
   else if (!choices.includes(ak)) ak = pick(r, choices);
@@ -122,6 +123,7 @@ function genSubst(r, o, kind, depth = 0) {
     const ks = [...new Set(S.kw)];
     const ok = ak === 'K1' ? ks.every(c => PL.has(c)) : ak === 'K2' ? ks.every(c => CL.has(c)) : ks.every(c => PL.has(c) && CL.has(c));
     if (ok) break;
+    if (divB) break;
     if (t === 399) { if (depth < 6) return genSubst(r, o, kind, depth + 1); ak = 'random'; S = makeSub(r, alpha, 'random'); }
   }
   const words = kind === 'patri'
@@ -130,10 +132,8 @@ function genSubst(r, o, kind, depth = 0) {
   for (const w of words) for (const c of w) if (c.a) c.k = c.c;
   const sol = {}; for (const p in S.map) sol[S.map[p]] = p;
   const info = [];
-  if (ak !== 'random') info.push(['Answer', 'Solve it, then enter the keyword used to build the ' + ak + ' alphabet.']);
-  if (kind === 'timed') info.push(['Clock', 'Scored like the real timed question: bonus = 2 × (600 − seconds).']);
   return finish({
-    type: kind, mode: 'sub', alpha, words, sol, quote: q, kw: ak === 'random' ? null : S.kw, kwAnswer: ak !== 'random', alphaKind: ak, shift: S.shift,
+    type: kind, mode: 'sub', alpha, words, sol, quote: q, kw: ak === 'random' ? null : S.kw, kwAnswer: ak !== 'random' && !divB, alphaKind: ak, shift: S.shift,
     name: { aristo: 'Aristocrat', patri: 'Patristocrat', xeno: 'Xenocrypt', timed: 'Timed Aristocrat' }[kind],
     tags: [ak === 'random' ? 'Random alphabet' : ak + ' alphabet'].concat(es ? ['Spanish'] : []),
     base: { aristo: 250, timed: 200, patri: 450, xeno: 400 }[kind], par: { aristo: 420, timed: 600, patri: 780, xeno: 600 }[kind],
@@ -277,7 +277,7 @@ function genColumnar(r, o) {
   return finish({
     type: 'columnar', name: 'Complete Columnar', mode: 'cell', words: chunk(cells, 5), quote: q, cipher, n, rows, order,
     tags: ['Transposition', (state ? 'Up to 11' : 'Up to 9') + ' columns'], base: state ? 450 : 400, par: 900,
-    info: [['Crib', 'The plaintext contains ' + crib + '.'], ['Note', 'Every column is full; X padding at the end is not part of the answer.']],
+    info: [['Crib', 'The plaintext contains ' + crib + '.']],
     intro: 'The plaintext was written in rows under a keyword, then read off column by column in keyword order. Rebuild the grid and find the column order that shows the crib.',
   });
 }
@@ -347,6 +347,21 @@ function genHomo(r, o) {
   });
 }
 
+/* ---------- Atbash & Caesar (Division B) ---------- */
+function genShiftLike(r, o, kind) {
+  const q = pickQuote(r, 'en', ...lenR(o.len, [55, 130]), o.core);
+  const text = norm(q.t), map = {};
+  const shift = kind === 'caesar' ? ri(r, 1, 25) : 0;
+  for (let i = 0; i < 26; i++) map[AZ[i]] = kind === 'atbash' ? AZ[25 - i] : AZ[(i + shift) % 26];
+  const words = cellsFromText(text, AZ, ch => map[ch]);
+  for (const w of words) for (const c of w) if (c.a) c.k = c.c;
+  const sol = {}; for (const p in map) sol[map[p]] = p;
+  return finish({
+    type: kind, name: kind === 'atbash' ? 'Atbash' : 'Caesar', mode: 'sub', alpha: AZ, words, sol, quote: q, shift,
+    tags: [kind === 'atbash' ? 'A↔Z, B↔Y…' : 'Shift unknown', 'Division B'], base: 150, par: 300, info: [],
+  });
+}
+
 const TYPES = [
   { id: 'aristo', name: 'Aristocrat', glyph: 'QZX' },
   { id: 'timed', name: 'Timed Aristocrat', glyph: '10:00' },
@@ -360,15 +375,18 @@ const TYPES = [
   { id: 'nihilist', name: 'Nihilist', glyph: '45 67' },
   { id: 'checker', name: 'Checkerboard', glyph: 'BK·RT' },
   { id: 'homo', name: 'Homophonic', glyph: '07 58' },
+  { id: 'atbash', name: 'Atbash', glyph: 'ZYX', div: 'B' },
+  { id: 'caesar', name: 'Caesar', glyph: 'DEF', div: 'B' },
 ];
 const GEN = {
   aristo: (r, o) => genSubst(r, o, 'aristo'), timed: (r, o) => genSubst(r, o, 'timed'), patri: (r, o) => genSubst(r, o, 'patri'),
   xeno: (r, o) => genSubst(r, o, 'xeno'), bacon: genBacon, frac: genFrac, crypta: genCrypta, porta: genPorta,
   columnar: genColumnar, nihilist: genNihilist, checker: genChecker, homo: genHomo,
+  atbash: (r, o) => genShiftLike(r, o, 'atbash'), caesar: (r, o) => genShiftLike(r, o, 'caesar'),
 };
 function generate(type, seed, o) {
   const r = rng(seed);
-  if (type === 'mix') type = pick(r, TYPES.map(t => t.id));
+  if (type === 'mix') type = pick(r, TYPES.filter(t => !t.div || t.div === o.div).map(t => t.id));
   const P = GEN[type](r, o); P.seed = seed; P.level = o.level; P.type = P.type || type;
   if (P.quote) P.quote = { t: P.quote.t, a: P.quote.a };
   return P;
