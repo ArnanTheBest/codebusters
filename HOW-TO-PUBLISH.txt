@@ -35,7 +35,7 @@ UPDATING
  time they're opened online (sometimes it takes two opens).
 
 NOTES
- - Offline, the app uses the 490 built-in English quotes and 100 Spanish ones. When online,
+ - Offline, the app uses the 964 built-in English quotes and 181 Spanish ones. When online,
    it also tries to load extra quotes from public quote packages and keeps a copy.
  - Opening index.html by double-clicking it works for playing, but offline install only
    works from a real web link (https).

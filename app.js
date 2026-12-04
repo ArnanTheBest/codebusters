@@ -23,7 +23,7 @@ function addQuote(t, a) {
   const k = qkey(t); if (k.length < 30 || seenQ.has(k)) return false;
   seenQ.add(k);
   a = typeof a === 'string' && a.trim() ? a.trim().replace(/,\s*type\.fit$/i, '').slice(0, 60) : 'Unknown';
-  window.CB_BANK_EN.push({ t, a, n: k.length }); return true;
+  window.CB_BANK_EN.push({ t, a, n: k.length, h: CB.hardness(t, false) }); return true;
 }
 function textOf(it) {
   if (typeof it === 'string') return [it, ''];
@@ -78,7 +78,7 @@ function bankNote() {
 }
 
 /* ---------------- Saved state ---------------- */
-const ST = Object.assign({ combo: 0, best: 0, cur: 'aristo', div: 'C', opts: { level: 'regional', len: 'any', alpha: 'any' }, pz: {} }, store.get('cbp.v3') || (() => {
+const ST = Object.assign({ combo: 0, best: 0, cur: 'aristo', div: 'C', opts: { level: 'regional', len: 'any', alpha: 'any', diff: 'hard' }, pz: {} }, store.get('cbp.v3') || (() => {
   const old = store.get('cbp.v2'); if (!old) return {}; const pz = {}; for (const k in old.pz || {}) pz['C:' + k] = old.pz[k]; return Object.assign(old, { pz, div: 'C' });
 })());
 const pzKey = (t = ST.cur) => ST.div + ':' + t;
@@ -96,7 +96,8 @@ function fresh(type) {
   const seed = (Math.random() * 4294967296) >>> 0;
   const o = Object.assign({}, ST.opts, { div: ST.div });
   if (ST.div === 'B' && !['any', 'random', 'K1'].includes(o.alpha)) o.alpha = 'any';
-  P = CB.generate(type, seed, o);
+  o.diff = ST.opts.diff || 'hard';
+  P = CB.generate(type, seed, o); P.diff = o.diff;
   U = emptyU(); R = { el: 0, tS: Date.now(), done: false, hints: 0, solved: false, revealed: false, rc: false }; CT = null;
   if (P.type === 'porta' && P.level !== 'state') U.s.pk = P.keyword;
 }
@@ -130,11 +131,11 @@ function render() {
   for (const op of $$('#optAlpha option')) op.hidden = ST.div === 'B' && (op.value === 'K2' || op.value === 'K3');
   if (ST.div === 'B' && (ST.opts.alpha === 'K2' || ST.opts.alpha === 'K3')) ST.opts.alpha = 'any';
   $$('#lvlSeg button').forEach(x => x.setAttribute('aria-pressed', x.dataset.l === ST.opts.level));
-  $('#optLen').value = ST.opts.len; $('#optAlpha').value = ST.opts.alpha;
+  $('#optDiff').value = ST.opts.diff || 'hard'; $('#optLen').value = ST.opts.len; $('#optAlpha').value = ST.opts.alpha;
   $('#autoWrap').style.display = isSubAlpha(ST.cur) || ST.cur === 'mix' ? '' : 'none'; $('#optAuto').checked = ST.opts.autofill !== false;
   $('#alphaWrap').style.display = ['aristo', 'patri', 'xeno', 'mix'].includes(ST.cur) ? '' : 'none';
   $('#pName').textContent = P.name;
-  $('#pMeta').textContent = [P.level === 'state' ? 'State / Nationals' : 'Regional'].concat(P.tags).join(' · ');
+  $('#pMeta').textContent = [P.level === 'state' ? 'State / Nationals' : 'Regional', { standard: 'Standard', hard: 'Hard', expert: 'Expert' }[P.diff || 'standard']].concat(P.tags).join(' · ');
   $('#pGiv').innerHTML = givHTML();
   $('#pEq').innerHTML = P.type === 'crypta' ? eqHTML() : '';
   $('#grid').innerHTML = P.words.map(w => `<div class="w">${w.map(c => c.p ? `<div class="cell p"><span class="ct">&nbsp;</span><span class="pp ${/['"‘’“”`]/.test(c.p) ? 'hi' : /[,.;_]/.test(c.p) ? 'lo' : 'mid'}">${esc(c.p)}</span></div>` : cellHTML(c)).join('')}</div>`).join('');
@@ -355,6 +356,7 @@ document.addEventListener('click', e => {
   if (b.dataset.act === 'rc' && !R.done) { R.rc = true; R.hints++; ST.combo = 0; hudCombo(); $('#pGiv').innerHTML = givHTML(); renderTool(); restore(); afterChange(); persist(); return; }
 });
 $('#cipherSel').onchange = e => openType(e.target.value);
+$('#optDiff').onchange = e => { ST.opts.diff = e.target.value; fresh(ST.cur); render(); persist(); };
 $('#optLen').onchange = e => { ST.opts.len = e.target.value; fresh(ST.cur); render(); persist(); };
 $('#optAlpha').onchange = e => { ST.opts.alpha = e.target.value; fresh(ST.cur); render(); persist(); };
 document.addEventListener('change', e => { if (e.target.id === 'pkShow') { ST.opts.portaKey = e.target.checked; afterChange(); persist(); } });

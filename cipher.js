@@ -30,8 +30,30 @@ const EQ = {
   bacon: (u, a) => { const f = x => x === 'J' ? 'I' : x === 'V' ? 'U' : x; return !!u && f(u) === f(a); },
 };
 
+const EFREQ = { E: 12.7, T: 9.1, A: 8.2, O: 7.5, I: 7.0, N: 6.7, S: 6.3, H: 6.1, R: 6.0, D: 4.3, L: 4.0, C: 2.8, U: 2.8, M: 2.4, W: 2.4, F: 2.2, G: 2.0, Y: 2.0, P: 1.9, B: 1.5, V: 1.0, K: 0.8, J: 0.15, X: 0.15, Q: 0.1, Z: 0.07 };
+const COMMON_EN = new Set('THE AND A I OF TO IS IN IT THAT BE YOU WAS FOR ARE ON AS WITH HIS HE AT BY THIS HAVE FROM OR NOT BUT ALL'.split(' '));
+const COMMON_ES = new Set('DE LA QUE EL EN Y A LOS SE DEL LAS UN POR CON NO UNA SU PARA ES AL LO'.split(' '));
+/* Higher = harder to crack: few giveaway short/common words, unusual letter mix, rare letters, long words. */
+function hardness(t, es) {
+  const alpha = es ? ES : AZ, words = norm(t, es).split(' ').map(w => lettersOf(w, alpha)).filter(Boolean);
+  if (!words.length) return 0;
+  const L = words.join(''), n = L.length;
+  const shortF = words.filter(w => w.length <= 3).length / words.length;
+  const common = words.filter(w => (es ? COMMON_ES : COMMON_EN).has(w)).length / words.length;
+  const ones = words.filter(w => w.length === 1).length;
+  let dev = 0;
+  if (!es) { const cnt = {}; for (const c of L) cnt[c] = (cnt[c] || 0) + 1; for (const k in EFREQ) dev += Math.abs((cnt[k] || 0) / n * 100 - EFREQ[k]); }
+  const rare = [...L].filter(c => 'JKQXZV'.includes(c)).length / n;
+  return 3 * (1 - shortF) + 3 * (1 - common) + (es ? 0 : dev / 40) + 12 * rare + 0.4 * (n / words.length) - 0.5 * Math.min(ones, 3);
+}
 function prep(list, es) {
-  return list.map(q => ({ t: q.t, a: q.a || 'Unknown', n: lettersOf(norm(q.t, es), es ? ES : AZ).length }));
+  return list.map(q => ({ t: q.t, a: q.a || 'Unknown', n: lettersOf(norm(q.t, es), es ? ES : AZ).length, h: hardness(q.t, es) }));
+}
+let DIFF = 'hard';
+function thresholds() {
+  if (G.CB_HT) return G.CB_HT;
+  const pct = (arr, p) => { const a = arr.map(q => q.h).sort((x, y) => x - y); return a[Math.floor(a.length * p)] || 0; };
+  return (G.CB_HT = { en: [pct(G.CB_CORE, 0.5), pct(G.CB_CORE, 0.78)], es: [pct(G.CB_BANK_ES, 0.5), pct(G.CB_BANK_ES, 0.78)] });
 }
 function trimTo(q, hi, es) {
   const words = q.t.split(/\s+/); let out = [], n = 0;
@@ -40,7 +62,13 @@ function trimTo(q, hi, es) {
 }
 function pickQuote(r, lang, lo, hi, core) {
   const src = lang === 'es' ? G.CB_BANK_ES : (core ? G.CB_CORE : G.CB_BANK_EN);
-  const pool = src.filter(q => q.n >= lo && q.n <= hi);
+  let pool = src.filter(q => q.n >= lo && q.n <= hi);
+  if (DIFF !== 'standard') {
+    const th = thresholds()[lang === 'es' ? 'es' : 'en'][DIFF === 'expert' ? 1 : 0];
+    let hard = pool.filter(q => q.h >= th);
+    if (hard.length < 8) hard = src.filter(q => q.h >= th && q.n >= lo * 0.7 && q.n <= hi * 1.3);
+    if (hard.length >= 4) pool = hard;
+  }
   if (pool.length) return pick(r, pool);
   const longer = src.filter(q => q.n > hi);
   if (longer.length && lo <= hi) return trimTo(pick(r, longer), hi, lang === 'es');
@@ -104,7 +132,7 @@ function makeSub(r, alpha, kind) {
 function genSubst(r, o, kind, depth = 0) {
   const es = kind === 'xeno', alpha = es ? ES : AZ;
   let q;
-  if (es) q = r() < 0.55 ? comboES(r, 45) : pickQuote(r, 'es', 45, 130, false);
+  if (es) q = r() < (DIFF === 'standard' ? 0.55 : 0.2) ? comboES(r, 45) : pickQuote(r, 'es', 35, 130, false);
   else if (kind === 'patri') q = pickQuote(r, 'en', ...lenR(o.len, [65, 115]), o.core);
   else if (kind === 'timed') q = pickQuote(r, 'en', 70, 125, o.core);
   else q = pickQuote(r, 'en', ...lenR(o.len, [60, 145]), o.core);
@@ -191,7 +219,9 @@ function genFrac(r, o) {
   const kw = pick(r, WORDS().KW), K = keyed(kw, AZ);
   const cells = []; for (let i = 0; i < m.length; i += 3) { const t = m.slice(i, i + 3); const c = K[TRIP.indexOf(t)]; cells.push({ c, k: c, a: '', trip: t }); }
   const sol = {}; TRIP.forEach((t, i) => sol[K[i]] = t);
-  const longw = ws.filter(w => w.length >= 4); const crib = longw.length ? pick(r, longw) : ws.join('').slice(0, 4);
+  const longw = ws.filter(w => w.length >= 4 && (DIFF === 'standard' || w.length <= 5));
+  let crib = longw.length ? pick(r, longw) : ws.join('').slice(0, 4);
+  if (DIFF === 'expert' && crib.length > 4) crib = crib.slice(0, 4);
   return finish({
     type: 'frac', name: 'Fractionated Morse', mode: 'fm', words: chunk(cells, 5), sol, quote: q, kw, answer: ws.join(''),
     tags: ['Keyed alphabet', 'Crib ' + crib.length + ' letters'], base: 400, par: 900,
@@ -225,7 +255,8 @@ function solveCrypta(W, given, limit) {
   col(0, 0); return out;
 }
 function genCrypta(r, o) {
-  const list = G.CB_CRYPTA.filter(x => o.level === 'state' ? Object.keys(x[3]).length <= 1 : true);
+  const maxG = DIFF === 'expert' ? 0 : DIFF === 'hard' ? 1 : (o.level === 'state' ? 1 : 2);
+  const list = G.CB_CRYPTA.filter(x => Object.keys(x[3]).length <= maxG);
   const [A, B, C, given, opts] = pick(r, list.length ? list : G.CB_CRYPTA);
   const sol = solveCrypta([A, B, C], given, 2)[0];
   const words = shuffle(r, opts);
@@ -252,7 +283,7 @@ function genPorta(r, o) {
   const kw = pick(r, WORDS().KW.filter(w => w.length >= 4 && w.length <= 7));
   const cells = [...L].map((ch, i) => ({ c: portaEnc(ch, kw[i % kw.length]), a: ch }));
   const info = [];
-  if (state) { info.push(['Crib', 'The plaintext begins with ' + L.slice(0, Math.max(4, kw.length + 1)) + '.']); }
+  if (state) { info.push(['Crib', 'The plaintext begins with ' + L.slice(0, DIFF === 'standard' ? Math.max(4, kw.length + 1) : Math.max(3, kw.length)) + '.']); }
   else info.push(['Keyword', kw]);
   return finish({
     type: 'porta', name: 'Porta', mode: 'cell', words: chunk(cells, 5), quote: q, kw: null, keyword: kw,
@@ -264,7 +295,7 @@ function genPorta(r, o) {
 /* ---------- Complete Columnar ---------- */
 function genColumnar(r, o) {
   const state = o.level === 'state';
-  const n = state ? ri(r, 5, 11) : ri(r, 4, 9);
+  const n = DIFF === 'standard' ? (state ? ri(r, 5, 11) : ri(r, 4, 9)) : (state ? ri(r, 8, 11) : ri(r, 6, 9));
   const q = pickQuote(r, 'en', ...lenR(o.len, [50, 105]).map((v, i) => i ? Math.min(v, 130) : v), o.core);
   const text = norm(q.t), plain = lettersOf(text, AZ);
   let L = plain; while (L.length % n) L += 'X';
@@ -315,7 +346,7 @@ function genChecker(r, o) {
   const cells = [...L].map(ch => { const p = enc(ch); return { c: p, k: p, a: ch }; });
   const sol = {}; for (const ch of P25) sol[enc(ch)] = ch;
   const info = [];
-  if (state) { const w = cribWord(r, ij(text), AZ, 5); info.push(['Crib', 'The plaintext contains ' + (w || L.slice(0, 5)) + '.']); }
+  if (state) { const w = cribWord(r, ij(text), AZ, 5); info.push(['Crib', 'The plaintext contains ' + (DIFF === 'standard' ? (w || L.slice(0, 5)) : (w ? w.slice(0, 5) : L.slice(0, 5))) + '.']); }
   else info.push(['Polybius keyword', polyKW]);
   return finish({
     type: 'checker', name: 'Checkerboard', mode: 'sub', words: chunk(cells, 5), sol, quote: q, eq: 'ij', polyKW, rowW, colW,
@@ -340,7 +371,8 @@ function genHomo(r, o) {
     info.push(['Given', bs.map(b => fmt(25 * b + 1) + '–' + fmt(25 * b + 25) + ' starts at ' + kw[b]).join('; ') + '.']);
   } else {
     let crib = null, pos = 0;
-    for (const w of shuffle(r, text.split(' ').filter(w => !/'/.test(w)))) { const lw = lettersOf(w, AZ); if (lw.length < 4) continue; const at = L.indexOf(lw); if (at < 0) continue; const bands = new Set(cells.slice(at, at + lw.length).map(c => c.band)); if (bands.size >= 2) { crib = lw; break; } }
+    const wl = shuffle(r, text.split(' ').filter(w => !/'/.test(w))); if (DIFF !== 'standard') wl.sort((a, b) => a.length - b.length);
+    for (const w of wl) { const lw = lettersOf(w, AZ); if (lw.length < 4) continue; const at = L.indexOf(lw); if (at < 0) continue; const bands = new Set(cells.slice(at, at + lw.length).map(c => c.band)); if (bands.size >= 2) { crib = lw; break; } }
     if (!crib) { crib = L.slice(0, 6); }
     info.push(['Crib', 'The plaintext contains ' + crib + '.']);
   }
@@ -390,11 +422,12 @@ const GEN = {
 };
 function generate(type, seed, o) {
   const r = rng(seed);
+  DIFF = o.diff || 'hard';
   if (type === 'mix') type = pick(r, TYPES.filter(t => !t.div || t.div === o.div).map(t => t.id));
   const P = GEN[type](r, o); P.seed = seed; P.level = o.level; P.type = P.type || type;
   if (P.quote) P.quote = { t: P.quote.t, a: P.quote.a };
   return P;
 }
 
-G.CB = { AZ, ES, P25, BAC, rng, hash, norm, lettersOf, keyed, sq25, coord, portaEnc, baconCode, MORSE, TRIP, fmDecode, solveCrypta, EQ, prep, TYPES, generate, shuffle, pick };
+G.CB = { hardness, AZ, ES, P25, BAC, rng, hash, norm, lettersOf, keyed, sq25, coord, portaEnc, baconCode, MORSE, TRIP, fmDecode, solveCrypta, EQ, prep, TYPES, generate, shuffle, pick };
 })(typeof window !== 'undefined' ? window : globalThis);

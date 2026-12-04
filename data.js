@@ -489,7 +489,481 @@ Proverb|The early bird catches the worm, but the second mouse gets the cheese.
 Proverb|Rome was not built in a day, but they were laying bricks every hour.
 Proverb|Two heads are better than one, and a whole team is better still.
 Proverb|Many hands make light work.
-Proverb|When life gives you lemons, make lemonade.`;
+Proverb|When life gives you lemons, make lemonade.
+Ambrose Bierce|Patience: a minor form of despair, disguised as a virtue.
+Ambrose Bierce|Bore: a person who talks when you wish him to listen.
+Ambrose Bierce|Cynic: a blackguard whose faulty vision sees things as they are, not as they ought to be.
+Ambrose Bierce|Egotist: a person of low taste, more interested in himself than in me.
+Ambrose Bierce|Future: that period of time in which our affairs prosper, our friends are true and our happiness is assured.
+Ambrose Bierce|Calamity: a more than commonly plain and unmistakable reminder that the affairs of this life are not of our own ordering.
+Ambrose Bierce|Applause: the echo of a platitude.
+Ambrose Bierce|Admiration: our polite recognition of another's resemblance to ourselves.
+Ambrose Bierce|Brain: an apparatus with which we think we think.
+Ambrose Bierce|Conservative: a statesman who is enamored of existing evils, as distinguished from the liberal, who wishes to replace them with others.
+Ambrose Bierce|Distance: the only thing that the rich are willing for the poor to call theirs, and keep.
+Ambrose Bierce|Education: that which discloses to the wise and disguises from the foolish their lack of understanding.
+Ambrose Bierce|Fork: an instrument used chiefly for the purpose of putting dead animals into the mouth.
+Ambrose Bierce|Habit: a shackle for the free.
+Ambrose Bierce|Impartial: unable to perceive any promise of personal advantage from espousing either side of a controversy.
+Ambrose Bierce|Inventor: a person who makes an ingenious arrangement of wheels, levers and springs, and believes it civilization.
+Ambrose Bierce|Laziness: unwarranted repose of manner in a person of low degree.
+Ambrose Bierce|Novelty: the quality of being new, and of not being worth knowing.
+Ambrose Bierce|Ocean: a body of water occupying about two thirds of a world made for man, who has no gills.
+Ambrose Bierce|Positive: mistaken at the top of one's voice.
+Ambrose Bierce|Quotation: the act of repeating erroneously the words of another.
+Ambrose Bierce|Rarebit: a Welsh rabbit, in the speech of the humorless, who point out that it is not a rabbit.
+Ambrose Bierce|Saint: a dead sinner revised and edited.
+Ambrose Bierce|Telephone: an invention of the devil which abrogates some of the advantages of making a disagreeable person keep his distance.
+Ambrose Bierce|Year: a period of three hundred and sixty five disappointments.
+Ambrose Bierce|Zeal: a certain nervous disorder afflicting the young and inexperienced.
+Ambrose Bierce|Achievement: the death of endeavor and the birth of disgust.
+Ambrose Bierce|Acquaintance: a person whom we know well enough to borrow from, but not well enough to lend to.
+Ambrose Bierce|Alone: in bad company.
+Ambrose Bierce|Ambidextrous: able to pick with equal skill a right hand pocket or a left.
+Ambrose Bierce|Dictionary: a malevolent literary device for cramping the growth of a language and making it hard and inelastic.
+Ambrose Bierce|Erudition: dust shaken out of a book into an empty skull.
+Ambrose Bierce|Hope: desire and expectation rolled into one.
+Ambrose Bierce|Ignoramus: a person unacquainted with certain kinds of knowledge familiar to yourself.
+Ambrose Bierce|Lexicographer: a pestilent fellow who, under the pretense of recording some particular stage in the development of a language, does what he can to arrest its growth.
+Ambrose Bierce|Mythology: the body of a primitive people's beliefs concerning its origin, early history, heroes, deities and so forth.
+Ambrose Bierce|Peace: in international affairs, a period of cheating between two periods of fighting.
+Ambrose Bierce|Pedestrian: the variable part of the roadway for an automobile.
+Ambrose Bierce|Philosophy: a route of many roads leading from nowhere to nothing.
+Ambrose Bierce|Prejudice: a vagrant opinion without visible means of support.
+Ambrose Bierce|Self-evident: evident to one's self and to nobody else.
+Ambrose Bierce|Valor: a soldierly compound of vanity, duty and the gambler's hope.
+Ambrose Bierce|Wit: the salt with which the American humorist spoils his intellectual cookery by leaving it out.
+Oscar Wilde|Whenever people agree with me I always feel I must be wrong.
+Oscar Wilde|I can resist everything except temptation.
+Oscar Wilde|Some cause happiness wherever they go; others whenever they go.
+Oscar Wilde|Always forgive your enemies; nothing annoys them so much.
+Oscar Wilde|To expect the unexpected shows a thoroughly modern intellect.
+Oscar Wilde|The truth is rarely pure and never simple.
+Oscar Wilde|Nowadays people know the price of everything and the value of nothing.
+Oscar Wilde|There is no such thing as a moral or an immoral book. Books are well written, or badly written.
+Oscar Wilde|Consistency is the last refuge of the unimaginative.
+Oscar Wilde|Imitation is the sincerest form of flattery that mediocrity can pay to greatness.
+Oscar Wilde|Fashion is a form of ugliness so intolerable that we have to alter it every six months.
+Oscar Wilde|Experience is one thing you can't get for nothing.
+Oscar Wilde|Only dull people are brilliant at breakfast.
+Oscar Wilde|Questions are never indiscreet. Answers sometimes are.
+Oscar Wilde|Selfishness is not living as one wishes to live, it is asking others to live as one wishes to live.
+Oscar Wilde|Anybody can sympathise with the sufferings of a friend, but it requires a very fine nature to sympathise with a friend's success.
+G.K. Chesterton|Fairy tales are more than true: not because they tell us that dragons exist, but because they tell us that dragons can be beaten.
+G.K. Chesterton|Angels can fly because they can take themselves lightly.
+G.K. Chesterton|An adventure is only an inconvenience rightly considered.
+G.K. Chesterton|There are no uninteresting things, only uninterested people.
+G.K. Chesterton|Journalism consists largely in saying Lord Jones died to people who never knew that Lord Jones was alive.
+G.K. Chesterton|The traveler sees what he sees; the tripper sees what he has come to see.
+G.K. Chesterton|Impartiality is a pompous name for indifference, which is an elegant name for ignorance.
+G.K. Chesterton|Thieves respect property. They merely wish the property to become their property that they may more perfectly respect it.
+Mark Twain|Familiarity breeds contempt and children.
+Mark Twain|Clothes make the man. Naked people have little or no influence on society.
+Mark Twain|Cauliflower is nothing but cabbage with a college education.
+Mark Twain|Golf is a good walk spoiled.
+Mark Twain|Man is the only animal that blushes. Or needs to.
+Mark Twain|Denial ain't just a river in Egypt.
+Mark Twain|Everybody is ignorant, only on different subjects.
+Mark Twain|Humor is mankind's greatest blessing.
+Mark Twain|Prophecy: maximizing your opportunities to be wrong.
+Mark Twain|Loyalty to country always. Loyalty to government when it deserves it.
+Mark Twain|Wrinkles should merely indicate where smiles have been.
+Mark Twain|Thunder is good, thunder is impressive; but it is lightning that does the work.
+Mark Twain|Plain question and plain answer make the shortest road out of most perplexities.
+Mark Twain|Habit is habit and not to be flung out of the window by any man, but coaxed downstairs a step at a time.
+Mark Twain|Of all the animals, man is the only one that is cruel.
+Mark Twain|Write without pay until somebody offers pay. If nobody offers within three years, sawing wood is what you were intended for.
+Benjamin Franklin|Fish and visitors stink after three days.
+Benjamin Franklin|Eat to live, and not live to eat.
+Benjamin Franklin|He that lies down with dogs shall rise up with fleas.
+Benjamin Franklin|Early to bed and early to rise makes a man healthy, wealthy and wise.
+Benjamin Franklin|A penny saved is twopence clear.
+Benjamin Franklin|Haste makes waste.
+Benjamin Franklin|Glass, china and reputation are easily cracked and never well mended.
+Benjamin Franklin|Hunger never saw bad bread.
+Benjamin Franklin|Many foxes grow grey, but few grow good.
+Benjamin Franklin|Wink at small faults; remember thou hast great ones.
+Benjamin Franklin|Beware of little expenses; a small leak will sink a great ship.
+Benjamin Franklin|Content makes poor men rich; discontent makes rich men poor.
+Benjamin Franklin|Experience keeps a dear school, but fools will learn in no other.
+Benjamin Franklin|He that can have patience can have what he will.
+Benjamin Franklin|Squeamish stomachs cannot eat without pickles.
+Benjamin Franklin|Quarrels never could last long, if on one side only lay the wrong.
+Benjamin Franklin|Industry pays debts, while despair increaseth them.
+Benjamin Franklin|Vessels large may venture more, but little boats should keep near shore.
+Benjamin Franklin|A quarrelsome man has no good neighbours.
+Samuel Johnson|Knowledge is of two kinds. We know a subject ourselves, or we know where we can find information upon it.
+Samuel Johnson|Depend upon it, sir, when a man knows he is to be hanged in a fortnight, it concentrates his mind wonderfully.
+Samuel Johnson|Few things are impossible to diligence and skill.
+Samuel Johnson|Curiosity is, in great and generous minds, the first passion and the last.
+Samuel Johnson|Lexicographer: a writer of dictionaries; a harmless drudge.
+Samuel Johnson|Exercise of the mind is as necessary as exercise of the body.
+Jonathan Swift|Everybody wants to live long, but nobody wants to be old.
+Jonathan Swift|Vision is the art of seeing things invisible.
+Jonathan Swift|Satire is a sort of glass, wherein beholders do generally discover everybody's face but their own.
+Jonathan Swift|May you live all the days of your life.
+Alexander Pope|Fools rush in where angels fear to tread.
+Alexander Pope|Hope springs eternal in the human breast.
+Alexander Pope|Blessed is he who expects nothing, for he shall never be disappointed.
+Alexander Pope|True wit is nature to advantage dressed; what oft was thought, but never so well expressed.
+Voltaire|Common sense is not so common.
+Voltaire|Doubt is not a pleasant condition, but certainty is absurd.
+Voltaire|Appreciation is a wonderful thing: it makes what is excellent in others belong to us as well.
+Voltaire|The secret of being a bore is to tell everything.
+Voltaire|Optimism is the madness of insisting that all is well when we are miserable.
+Michel de Montaigne|The most certain sign of wisdom is cheerfulness.
+Michel de Montaigne|Nothing is so firmly believed as that which we least know.
+Michel de Montaigne|My life has been full of terrible misfortunes, most of which never happened.
+Michel de Montaigne|He who fears he shall suffer, already suffers what he fears.
+La Rochefoucauld|We all have strength enough to endure the misfortunes of others.
+La Rochefoucauld|Old men delight in giving good advice as a consolation for the fact that they can no longer provide bad examples.
+La Rochefoucauld|Hypocrisy is the homage which vice pays to virtue.
+La Rochefoucauld|Everyone complains of his memory, and no one complains of his judgment.
+La Rochefoucauld|We are never so ridiculous through what we are as through what we pretend to be.
+La Rochefoucauld|Nothing is given so profusely as advice.
+Georg Christoph Lichtenberg|A book is a mirror: if an ape looks into it an apostle is hardly likely to look out.
+Georg Christoph Lichtenberg|Nothing makes one old so quickly as the ever present thought that one is growing older.
+Georg Christoph Lichtenberg|To do just the opposite is also a form of imitation.
+Arthur Schopenhauer|Talent hits a target no one else can hit; genius hits a target no one else can see.
+Arthur Schopenhauer|Every man takes the limits of his own field of vision for the limits of the world.
+Friedrich Nietzsche|He who has a why to live can bear almost any how.
+Friedrich Nietzsche|Without music, life would be a mistake.
+Johann Wolfgang von Goethe|Daring ideas are like chessmen moved forward; they may be beaten, but they may start a winning game.
+Johann Wolfgang von Goethe|Nothing is worth more than this day.
+Johann Wolfgang von Goethe|Talent develops in quiet places, character in the full current of human life.
+Johann Wolfgang von Goethe|Mathematicians are a species of Frenchmen: if you say something to them they translate it into their own language and presto, it is something entirely different.
+Henry David Thoreau|Rather than love, than money, than fame, give me truth.
+Henry David Thoreau|Simplify, simplify.
+Henry David Thoreau|Many men go fishing all of their lives without knowing that it is not fish they are after.
+Henry David Thoreau|Beware of all enterprises that require new clothes.
+Henry David Thoreau|Our life is frittered away by detail.
+Henry David Thoreau|Wealth is the ability to fully experience life.
+Henry David Thoreau|We are always paid for our suspicion by finding what we suspect.
+Ralph Waldo Emerson|Every hero becomes a bore at last.
+Ralph Waldo Emerson|A foolish consistency is the hobgoblin of little minds.
+Ralph Waldo Emerson|Build a better mousetrap, and the world will beat a path to your door.
+Ralph Waldo Emerson|The earth laughs in flowers.
+Ralph Waldo Emerson|Hitch your wagon to a star.
+Ralph Waldo Emerson|The years teach much which the days never know.
+Ralph Waldo Emerson|Shallow men believe in luck. Strong men believe in cause and effect.
+Ralph Waldo Emerson|Do not be too timid and squeamish about your actions. All life is an experiment.
+William Shakespeare|Brevity is the soul of wit.
+William Shakespeare|Neither a borrower nor a lender be.
+William Shakespeare|The fool doth think he is wise, but the wise man knows himself to be a fool.
+William Shakespeare|Uneasy lies the head that wears a crown.
+William Shakespeare|Cowards die many times before their deaths; the valiant never taste of death but once.
+William Shakespeare|Expectation is the root of all heartache.
+William Shakespeare|Better three hours too soon than a minute too late.
+William Shakespeare|Lord, what fools these mortals be!
+William Shakespeare|The quality of mercy is not strained; it droppeth as the gentle rain from heaven.
+William Shakespeare|Words without thoughts never to heaven go.
+William Shakespeare|Modest doubt is called the beacon of the wise.
+William Shakespeare|Wisely and slow; they stumble that run fast.
+Francis Bacon|Some books are to be tasted, others to be swallowed, and some few to be chewed and digested.
+Francis Bacon|Nature, to be commanded, must be obeyed.
+Francis Bacon|Silence is the virtue of fools.
+Francis Bacon|Hope is a good breakfast, but it is a bad supper.
+Francis Bacon|Revenge is a kind of wild justice.
+Charles Dickens|Procrastination is the thief of time; collar him.
+Charles Dickens|Electric communication will never be a substitute for the face of someone who with their soul encourages another person to be brave and true.
+Charles Dickens|Annual income twenty pounds, annual expenditure nineteen nineteen and six, result happiness.
+Edgar Allan Poe|Quoth the Raven, nevermore.
+Edgar Allan Poe|Science! True daughter of Old Time thou art! Who alterest all things with thy peering eyes.
+Edgar Allan Poe|Never to suffer would never to have been blessed.
+Lewis Carroll|Curiouser and curiouser!
+Lewis Carroll|Twas brillig, and the slithy toves did gyre and gimble in the wabe.
+Lewis Carroll|If everybody minded their own business, the world would go around a great deal faster than it does.
+Lewis Carroll|It's a poor sort of memory that only works backwards.
+Lewis Carroll|Begin at the beginning, and go on till you come to the end: then stop.
+Lewis Carroll|Take care of the sense, and the sounds will take care of themselves.
+Lewis Carroll|Who in the world am I? Ah, that's the great puzzle.
+Arthur Conan Doyle|Mediocrity knows nothing higher than itself, but talent instantly recognizes genius.
+Arthur Conan Doyle|Breakfast first, mysteries afterwards.
+Arthur Conan Doyle|My mind rebels at stagnation. Give me problems, give me work, give me the most abstruse cryptogram.
+Arthur Conan Doyle|Singularity is almost invariably a clue.
+Arthur Conan Doyle|Any truth is better than indefinite doubt.
+Arthur Conan Doyle|The game is afoot.
+Jules Verne|Ideas are like rabbits. You get a couple and learn how to handle them, and pretty soon you have a dozen.
+Jules Verne|Where others have failed, I will not fail.
+H.G. Wells|Crude classification and false generalizations are the curse of organized life.
+H.G. Wells|Human history becomes more and more a race between education and catastrophe.
+Rudyard Kipling|Words are, of course, the most powerful drug used by mankind.
+Rudyard Kipling|If you can keep your head when all about you are losing theirs, you'll be a man, my son.
+Thomas Huxley|Science is nothing but trained and organized common sense.
+Thomas Huxley|The great tragedy of science: the slaying of a beautiful hypothesis by an ugly fact.
+Thomas Huxley|Try to learn something about everything and everything about something.
+Thomas Huxley|Irrationally held truths may be more harmful than reasoned errors.
+Charles Darwin|Mathematics seems to endow one with something like a new sense.
+Charles Darwin|A mathematician is a blind man in a dark room looking for a black cat which isn't there.
+Michael Faraday|Work. Finish. Publish.
+Michael Faraday|The lecturer should give the audience full reason to believe that all his powers have been exerted for their pleasure and instruction.
+Lord Kelvin|Heavier than air flying machines are impossible.
+Lord Kelvin|When you can measure what you are speaking about and express it in numbers, you know something about it.
+Ernest Rutherford|If your experiment needs statistics, you ought to have done a better experiment.
+Ernest Rutherford|We haven't the money, so we've got to think.
+Louis Pasteur|Science knows no country, because knowledge belongs to humanity, and is the torch which illuminates the world.
+James Clerk Maxwell|Every existence above a certain rank has its singular points.
+Johannes Kepler|Geometry has two great treasures: one is the theorem of Pythagoras; the other, the division of a line into extreme and mean ratio.
+Galileo Galilei|Wine is sunlight, held together by water.
+Galileo Galilei|In questions of science, the authority of a thousand is not worth the humble reasoning of a single individual.
+Isaac Newton|Tact is the knack of making a point without making an enemy.
+Isaac Newton|To every action there is always opposed an equal reaction.
+Albert Einstein|Gravitation is not responsible for people falling in love.
+Albert Einstein|God does not play dice with the universe.
+Albert Einstein|Two things are infinite: the universe and human stupidity; and I'm not sure about the universe.
+Albert Einstein|The hardest thing in the world to understand is the income tax.
+Albert Einstein|If you can't explain it simply, you don't understand it well enough.
+Albert Einstein|Whoever is careless with the truth in small matters cannot be trusted with important matters.
+Niels Bohr|Prediction is very difficult, especially about the future.
+Niels Bohr|How wonderful that we have met with a paradox. Now we have some hope of making progress.
+Marie Curie|Life is not easy for any of us. But what of that? We must have perseverance.
+Paul Dirac|Pick a flower on Earth and you move the farthest star.
+Werner Heisenberg|What we observe is not nature itself, but nature exposed to our method of questioning.
+Richard Feynman|Nobody ever figures out what life is all about, and it doesn't matter. Explore the world.
+Richard Feynman|Religion is a culture of faith; science is a culture of doubt.
+Carl Sagan|Extraordinary claims require extraordinary evidence.
+Carl Sagan|If you wish to make an apple pie from scratch, you must first invent the universe.
+Carl Sagan|We are a way for the cosmos to know itself.
+Alan Turing|Mathematical reasoning may be regarded rather schematically as the exercise of a combination of two faculties, which we may call intuition and ingenuity.
+Grace Hopper|Humans are allergic to change. They love to say, we've always done it this way.
+Ada Lovelace|The Analytical Engine weaves algebraical patterns just as the Jacquard loom weaves flowers and leaves.
+Edsger Dijkstra|Computer science is no more about computers than astronomy is about telescopes.
+Edsger Dijkstra|If debugging is the process of removing software bugs, then programming must be the process of putting them in.
+Donald Knuth|Beware of bugs in the above code; I have only proved it correct, not tried it.
+Donald Knuth|Premature optimization is the root of all evil.
+Brian Kernighan|Debugging is twice as hard as writing the code in the first place.
+Linus Torvalds|Talk is cheap. Show me the code.
+Fred Brooks|Adding manpower to a late software project makes it later.
+Hal Abelson|Programs must be written for people to read, and only incidentally for machines to execute.
+Claude Shannon|I visualize a time when we will be to robots what dogs are to humans.
+William Friedman|Cryptanalysis is the science of solving ciphers without knowing the key.
+Herbert Yardley|Any message can be read if the reader is patient enough.
+Charles Babbage|On two occasions I have been asked, if you put into the machine wrong figures, will the right answers come out?
+Blaise Pascal|The heart has its reasons which reason knows nothing of.
+Blaise Pascal|Kind words do not cost much. Yet they accomplish much.
+Rene Descartes|Divide each difficulty into as many parts as is feasible and necessary to resolve it.
+Rene Descartes|Doubt is the origin of wisdom.
+Pierre de Fermat|I have discovered a truly marvelous proof of this, which this margin is too narrow to contain.
+Euclid|The laws of nature are but the mathematical thoughts of God.
+Archimedes|Eureka!
+Aristotle|Nature abhors a vacuum.
+Aristotle|The whole is greater than the sum of its parts.
+Aristotle|Patience is bitter, but its fruit is sweet.
+Aristotle|Wit is educated insolence.
+Plato|Necessity, who is the mother of invention.
+Plato|Wise men speak because they have something to say; fools because they have to say something.
+Socrates|By all means marry; if you get a good wife, you'll become happy; if you get a bad one, you'll become a philosopher.
+Diogenes|I am a citizen of the world.
+Epictetus|Only the educated are free.
+Epictetus|We have two ears and one mouth so that we can listen twice as much as we speak.
+Seneca|Luck never gives; it only lends.
+Seneca|Every new beginning comes from some other beginning's end.
+Seneca|We suffer more often in imagination than in reality.
+Marcus Aurelius|Very little is needed to make a happy life.
+Marcus Aurelius|The best revenge is to be unlike him who performed the injury.
+Juvenal|Who will guard the guards themselves?
+Ovid|Let your hook always be cast; in the pool where you least expect it, there will be a fish.
+Horace|Seize the day, put very little trust in tomorrow.
+Horace|Anger is a short madness.
+Cicero|The welfare of the people shall be the supreme law.
+Cicero|Gratitude is not only the greatest of virtues, but the parent of all the others.
+Publilius Syrus|Practice is the best of all instructors.
+Publilius Syrus|It is a bad plan that admits of no modification.
+Sun Tzu|Appear weak when you are strong, and strong when you are weak.
+Sun Tzu|Let your plans be dark and impenetrable as night, and when you move, fall like a thunderbolt.
+Sun Tzu|Supreme excellence consists of breaking the enemy's resistance without fighting.
+Confucius|Silence is a true friend who never betrays.
+Confucius|The superior man is modest in his speech, but exceeds in his actions.
+Lao Tzu|Silence is a source of great strength.
+Lao Tzu|To the mind that is still, the whole universe surrenders.
+Lao Tzu|A good traveler has no fixed plans and is not intent on arriving.
+Practice line|Quick quartz jabs vexed wizards of the fjord.
+Pangram|The quick brown fox jumps over the lazy dog.
+Pangram|Sphinx of black quartz, judge my vow.
+Pangram|Jackdaws love my big sphinx of quartz.
+Pangram|How vexingly quick daft zebras jump!
+Pangram|The five boxing wizards jump quickly.
+Pangram|Waltz, bad nymph, for quick jigs vex.
+Pangram|Amazingly few discotheques provide jukeboxes.
+Pangram|Crazy Frederick bought many very exquisite opal jewels.
+Pangram|Grumpy wizards make toxic brew for the evil queen and jack.
+Pangram|Jived fox nymph grabs quick waltz.
+Pangram|Big July earthquakes confound zany experimental vow.
+Pangram|Six crazy kings vowed to abolish my quite pitiful jousts.
+Pangram|My faxed joke won a pager in the cable TV quiz show.
+Pangram|The jay, pig, fox, zebra and my wolves quack!
+Pangram|Heavy boxes perform quick waltzes and jigs.
+Pangram|A quick movement of the enemy will jeopardize six gunboats.
+Pangram|All questions asked by five watched experts amaze the judge.
+Pangram|Back in June we delivered oxygen equipment of the same size.
+Pangram|Just keep examining every low bid quoted for zinc etchings.
+Pangram|We promptly judged antique ivory buckles for the next prize.
+Japanese proverb|Vision without action is a daydream. Action without vision is a nightmare.
+Japanese proverb|The nail that sticks out gets hammered down.
+Chinese proverb|Tension is who you think you should be. Relaxation is who you are.
+Chinese proverb|Dig the well before you are thirsty.
+Chinese proverb|A crisis is an opportunity riding the dangerous wind.
+Chinese proverb|Teachers open the door. You enter by yourself.
+Chinese proverb|If you are patient in one moment of anger, you will escape a hundred days of sorrow.
+Arabic proverb|Trust in God, but tie your camel.
+Arabic proverb|The dogs bark, but the caravan goes on.
+Arabic proverb|Examine what is said, not who is speaking.
+Russian proverb|Trust, but verify.
+Russian proverb|Measure seven times, cut once.
+Yiddish proverb|Man plans, and God laughs.
+Danish proverb|Better to ask twice than to lose your way once.
+Swedish proverb|Fear less, hope more; eat less, chew more; whine less, breathe more.
+Italian proverb|After the game, the king and the pawn go into the same box.
+Spanish proverb|A wise man changes his mind, a fool never will.
+German proverb|Begin to weave and God will give you the thread.
+Dutch proverb|He who is outside his door already has the hardest part of his journey behind him.
+Irish proverb|You'll never plough a field by turning it over in your mind.
+Scottish proverb|Be happy while you're living, for you're a long time dead.
+Welsh proverb|Be bold enough to use your voice, brave enough to listen to your heart, and strong enough to live the life you've always imagined.
+Korean proverb|Even monkeys fall from trees.
+Turkish proverb|No road is long with good company.
+Ethiopian proverb|When spider webs unite, they can tie up a lion.
+Nigerian proverb|Rain does not fall on one roof alone.
+Ghanaian proverb|Wisdom is like a baobab tree; no one individual can embrace it.
+Zulu proverb|A person is a person because of other people.
+Practice line|Quixotic jousting knights vexed by gazing zephyrs flee.
+Proverb|Fortune favors the bold.
+Proverb|Curiosity killed the cat, but satisfaction brought it back.
+Proverb|Jack of all trades, master of none, though oftentimes better than master of one.
+Proverb|An apple a day keeps the doctor away.
+Proverb|Birds of a feather flock together.
+Proverb|Don't look a gift horse in the mouth.
+Proverb|Every cloud has a silver lining.
+Proverb|You can lead a horse to water, but you can't make it drink.
+Proverb|The squeaky wheel gets the grease.
+Proverb|Too many cooks spoil the broth.
+Proverb|Still waters run deep.
+Proverb|Absence makes the heart grow fonder.
+Proverb|A watched pot never boils.
+Proverb|Beggars can't be choosers.
+Proverb|Don't put all your eggs in one basket.
+Proverb|Strike while the iron is hot.
+Proverb|Barking dogs seldom bite.
+Proverb|Empty vessels make the most noise.
+Proverb|Hindsight is twenty twenty.
+Proverb|Necessity knows no law.
+Proverb|Variety is the spice of life.
+Proverb|Knowledge is a treasure, but practice is the key to it.
+Thomas Edison|Opportunity is missed by most people because it is dressed in overalls and looks like work.
+Thomas Edison|Five percent of the people think; ten percent of the people think they think; and the other eighty five percent would rather die than think.
+Nikola Tesla|Our virtues and our failings are inseparable, like force and matter.
+Nikola Tesla|Invention is the most important product of man's creative brain.
+Alexander Graham Bell|Concentrate all your thoughts upon the work at hand. The sun's rays do not burn until brought to a focus.
+Wilbur Wright|The airplane stays up because it doesn't have the time to fall.
+Orville Wright|The desire to fly is an idea handed down to us by our ancestors who looked enviously on the birds soaring freely through space.
+Amelia Earhart|Never interrupt someone doing what you said couldn't be done.
+Charles Lindbergh|Life is a culmination of the past, an awareness of the present, an indication of the future beyond knowledge.
+Buzz Aldrin|Mars is there, waiting to be reached.
+Yuri Gagarin|Circling the Earth in the orbital spaceship, I marveled at the beauty of our planet.
+Konstantin Tsiolkovsky|Earth is the cradle of humanity, but one cannot live in a cradle forever.
+Wernher von Braun|I have learned to use the word impossible with the greatest caution.
+Robert Goddard|Every vision is a joke until the first man accomplishes it.
+Theodore Roosevelt|Speak softly and carry a big stick; you will go far.
+Theodore Roosevelt|Comparison is the thief of joy.
+Abraham Lincoln|Better to remain silent and be thought a fool than to speak out and remove all doubt.
+Abraham Lincoln|Whatever you are, be a good one, and finish what you begin.
+Thomas Jefferson|Honesty is the first chapter in the book of wisdom.
+Thomas Jefferson|Never spend your money before you have it.
+Thomas Paine|Lead, follow, or get out of the way.
+Thomas Paine|Character is much easier kept than recovered.
+Benjamin Disraeli|Never complain and never explain.
+Winston Churchill|We make a living by what we get, but we make a life by what we give.
+Winston Churchill|A lie gets halfway around the world before the truth has a chance to get its pants on.
+Winston Churchill|To improve is to change; to be perfect is to change often.
+Winston Churchill|Kites rise highest against the wind, not with it.
+Will Rogers|Everything is funny, as long as it's happening to somebody else.
+Will Rogers|Good judgment comes from experience, and a lot of that comes from bad judgment.
+Groucho Marx|I refuse to join any club that would have me as a member.
+Groucho Marx|Time flies like an arrow; fruit flies like a banana.
+Yogi Berra|When you come to a fork in the road, take it.
+Yogi Berra|Nobody goes there anymore; it's too crowded.
+Yogi Berra|Baseball is ninety percent mental, and the other half is physical.
+Casey Stengel|The secret of managing is to keep the guys who hate you away from the guys who are undecided.
+Satchel Paige|Don't look back. Something might be gaining on you.
+Muhammad Ali|Float like a butterfly, sting like a bee.
+Muhammad Ali|Impossible is just a big word thrown around by small men.
+Bruce Lee|Absorb what is useful, discard what is useless and add what is specifically your own.
+Bruce Lee|Mistakes are always forgivable, if one has the courage to admit them.
+Jesse Owens|The battles that count aren't the ones for gold medals.
+Babe Ruth|Never let the fear of striking out keep you from playing the game.
+Vince Lombardi|Practice does not make perfect. Only perfect practice makes perfect.
+John Wooden|Be quick, but don't hurry.
+John Wooden|Discipline yourself so others won't need to.
+Walt Disney|The more you like yourself, the less you are like anyone else, which makes you unique.
+Dr. Seuss|Sometimes the questions are complicated and the answers are simple.
+Dr. Seuss|Why fit in when you were born to stand out?
+Roald Dahl|A little nonsense now and then is relished by the wisest men.
+Roald Dahl|If you are going to get anywhere in life you have to read a lot of books.
+A.A. Milne|Weeds are flowers too, once you get to know them.
+L. Frank Baum|Never give up. No one knows what's going to happen next.
+J.M. Barrie|The moment you doubt whether you can fly, you cease forever to be able to do it.
+Kenneth Grahame|Believe me, my young friend, there is nothing, absolutely nothing, half so much worth doing as simply messing about in boats.
+Robert Louis Stevenson|Sooner or later everyone sits down to a banquet of consequences.
+Robert Louis Stevenson|Keep your fears to yourself, but share your courage with others.
+Louisa May Alcott|Housekeeping ain't no joke.
+Jane Austen|There is no enjoyment like reading!
+Jane Austen|Vanity and pride are different things, though the words are often used synonymously.
+Charlotte Bronte|Conventionality is not morality.
+Mary Shelley|Beware; for I am fearless, and therefore powerful.
+Herman Melville|Ignorance is the parent of fear.
+Nathaniel Hawthorne|Happiness is a butterfly, which when pursued, is always just beyond your grasp.
+Washington Irving|A sharp tongue is the only edged tool that grows keener with constant use.
+Walt Whitman|Do I contradict myself? Very well then I contradict myself.
+Emily Dickinson|Forever is composed of nows.
+Emily Dickinson|To live is so startling it leaves little time for anything else.
+Robert Frost|The best way out is always through.
+Robert Frost|Good fences make good neighbors.
+Carl Sandburg|Nothing happens unless first a dream.
+Langston Hughes|Hold fast to dreams, for if dreams die, life is a broken winged bird that cannot fly.
+Zora Neale Hurston|There are years that ask questions and years that answer.
+Helen Keller|Life is either a daring adventure or nothing.
+Helen Keller|The only thing worse than being blind is having sight but no vision.
+Booker T. Washington|Character is power.
+Frederick Douglass|Knowledge is the pathway from slavery to freedom.
+Sojourner Truth|If women want any rights more than they've got, why don't they just take them, and not be talking about it.
+Harriet Tubman|I never ran my train off the track and I never lost a passenger.
+Susan B. Anthony|Independence is happiness.
+Elizabeth Cady Stanton|The best protection any woman can have is courage.
+Jane Addams|Action indeed is the sole medium of expression for ethics.
+Florence Nightingale|How very little can be done under the spirit of fear.
+Clara Barton|You must never think of anything except the need, and how to meet it.
+Marie Curie|You cannot hope to build a better world without improving the individuals.
+Amelia Earhart|Adventure is worthwhile.
+Rachel Carson|Those who contemplate the beauty of the earth find reserves of strength that will endure as long as life lasts.
+Jane Goodall|Only if we understand can we care. Only if we care will we help.
+Rosalind Franklin|In my view, all that is necessary for faith is the belief that by doing our best we shall come nearer to success.
+Katherine Johnson|Girls are capable of doing everything men are capable of doing. Sometimes they have more imagination than men.
+Mae Jemison|Don't let anyone rob you of your imagination, your creativity, or your curiosity.
+Sally Ride|All adventures, especially into new territory, are scary.
+Hypatia|Life is an unfoldment, and the further we travel the more truth we can comprehend.
+Ada Lovelace|Imagination is the discovering faculty, pre-eminently.
+Emmy Noether|If one proves the equality of two numbers a and b by showing first that a is less than or equal to b and then a is greater than or equal to b, it is unfair.
+Sophie Germain|It matters little who first arrives at an idea, rather what is significant is how far that idea can go.
+Maria Mitchell|Every formula which expresses a law of nature is a hymn of praise to God.
+Grace Hopper|You manage things; you lead people.
+Mahatma Gandhi|An eye for an eye only ends up making the whole world blind.
+Mahatma Gandhi|Strength does not come from physical capacity. It comes from an indomitable will.
+Rabindranath Tagore|Facts are many, but the truth is one.
+Rumi|Raise your words, not voice. It is rain that grows flowers, not thunder.
+Rumi|Silence is the language of God; all else is poor translation.
+Kahlil Gibran|Yesterday is but today's memory, and tomorrow is today's dream.
+Omar Khayyam|Be happy for this moment. This moment is your life.
+Ibn Battuta|Traveling: it leaves you speechless, then turns you into a storyteller.
+Avicenna|The knowledge of anything, since all things have causes, is not acquired or complete unless it is known by its causes.
+Al-Khwarizmi|When I consider what people generally want in calculating, I found that it always is a number.
+Alhazen|The seeker after truth is not one who studies the writings of the ancients and puts his trust in them.
+Zhuangzi|Flow with whatever may happen, and let your mind be free.
+Mencius|Friendship is one mind in two bodies.
+Buddha|Three things cannot be long hidden: the sun, the moon, and the truth.
+Buddha|Holding on to anger is like grasping a hot coal with the intent of throwing it at someone else; you are the one who gets burned.
+Practice line|Lazy jugglers quickly vex zealous, wry fans.
+Practice line|Quizzical jackdaws vex foxy, wry glowworms.
+Practice line|Puzzled sphinxes quietly judge awkward, vexing boxes.`;
 
 const ES = `Refrán|Más vale tarde que nunca, pero mejor nunca tarde.
 Refrán|Poco a poco se va lejos.
@@ -590,7 +1064,88 @@ Benjamin Franklin|Dime y lo olvido, enséñame y lo recuerdo, involúcrame y lo 
 Galileo Galilei|Las matemáticas son el alfabeto con el cual Dios ha escrito el universo.
 Pitágoras|Educad a los niños y no será necesario castigar a los hombres.
 Thomas Edison|No fracasé, solo descubrí diez mil maneras que no funcionan.
-Séneca|La suerte es lo que sucede cuando la preparación se encuentra con la oportunidad.`;
+Séneca|La suerte es lo que sucede cuando la preparación se encuentra con la oportunidad.
+Refrán|Quien con lobos anda, a aullar se enseña.
+Refrán|A falta de pan, buenas son tortas.
+Refrán|Cuando el río suena, agua lleva.
+Refrán|De noche todos los gatos son pardos.
+Refrán|El pez grande se come al chico.
+Refrán|En casa de herrero, cuchillo de palo.
+Refrán|Genio y figura hasta la sepultura.
+Refrán|Muerto el perro, se acabó la rabia.
+Refrán|No hay peor sordo que el que no quiere oír.
+Refrán|Ojo por ojo, diente por diente.
+Refrán|Piensa mal y acertarás.
+Refrán|Quien fue a Sevilla perdió su silla.
+Refrán|Sarna con gusto no pica.
+Refrán|Tanto va el cántaro a la fuente que al final se rompe.
+Refrán|A quien Dios se la dé, San Pedro se la bendiga.
+Refrán|Cada loco con su tema.
+Refrán|Dime de qué presumes y te diré de qué careces.
+Refrán|El que parte y reparte se queda con la mejor parte.
+Refrán|Hijo de gato caza ratón.
+Refrán|La avaricia rompe el saco.
+Refrán|Más vale ser cabeza de ratón que cola de león.
+Refrán|No hay rosa sin espinas.
+Refrán|Obras son amores, que no buenas razones.
+Refrán|Por la boca muere el pez.
+Refrán|Quien calla, otorga.
+Refrán|Quien mucho habla, mucho yerra.
+Refrán|Si quieres que algo se haga bien, hazlo tú mismo.
+Refrán|Tras la tempestad viene la calma.
+Refrán|Un clavo saca otro clavo.
+Refrán|Vísteme despacio, que tengo prisa.
+Refrán|Zorro viejo no cae en la trampa.
+Refrán|Al buen callar llaman Sancho.
+Refrán|Bicho malo nunca muere.
+Refrán|Cría cuervos y te sacarán los ojos.
+Refrán|Del árbol caído todos hacen leña.
+Refrán|En el reino de los ciegos, el tuerto es rey.
+Refrán|Gato escaldado del agua fría huye.
+Refrán|Lo cortés no quita lo valiente.
+Refrán|Mal de muchos, consuelo de tontos.
+Refrán|No es oro todo lo que reluce.
+Refrán|Perro ladrador, poco mordedor.
+Refrán|Quien bien siembra, bien recoge.
+Refrán|Ríe mejor quien ríe al último.
+Refrán|Si el río suena, piedras trae.
+Refrán|Unos nacen con estrella y otros nacen estrellados.
+Refrán|Al mejor cazador se le va la liebre.
+Refrán|Año de nieves, año de bienes.
+Refrán|El zorro pierde el pelo, pero no las mañas.
+Refrán|Lo que no mata, engorda.
+Refrán|Juntos pero no revueltos.
+Refrán|Pájaro que comió, voló.
+Refrán|Más vale llegar a tiempo que rondar un año.
+Refrán|Quien espera, desespera.
+Refrán|En martes, ni te cases ni te embarques.
+Refrán|Hecha la ley, hecha la trampa.
+Miguel de Cervantes|La pluma es la lengua del alma.
+Miguel de Cervantes|Quien no sabe gozar de la ventura cuando le viene, no debe quejarse si se le pasa.
+Miguel de Cervantes|El ver mucho y el leer mucho avivan los ingenios de los hombres.
+Miguel de Cervantes|Paciencia y barajar.
+Miguel de Cervantes|La verdad adelgaza y no quiebra, y siempre anda sobre la mentira como el aceite sobre el agua.
+Miguel de Cervantes|Dime con quién andas, decirte he quién eres.
+Miguel de Cervantes|No hay recuerdo que el tiempo no borre ni pena que la muerte no acabe.
+Baltasar Gracián|Hombre de gran paz, hombre de mucha vida.
+Baltasar Gracián|No hay mayor desaire que dejarse ver desairado.
+Baltasar Gracián|Las cosas no pasan por lo que son, sino por lo que parecen.
+Francisco de Quevedo|Poderoso caballero es don Dinero.
+Lope de Vega|Que la vida es breve, y la ocasión, ligera.
+José Martí|Hacer es la mejor manera de decir.
+José Martí|La patria es ara, no pedestal.
+José Martí|Honrar, honra.
+Gustavo Adolfo Bécquer|Por una mirada, un mundo; por una sonrisa, un cielo.
+Rosalía de Castro|Del rumor cadencioso de la onda y el viento que muge.
+Santiago Ramón y Cajal|Las ideas no duran mucho. Hay que hacer algo con ellas.
+Santiago Ramón y Cajal|Lo que nos falta es voluntad, no fuerza.
+Simón Bolívar|El arte de vencer se aprende en las derrotas.
+Benito Juárez|La ley ha sido siempre mi espada y mi escudo.
+Sor Juana Inés de la Cruz|Si los riesgos del mar considerara, ninguno se embarcara.
+Antonio Machado|Hoy es siempre todavía.
+Antonio Machado|Despacito y buena letra: el hacer las cosas bien importa más que el hacerlas.
+Calderón de la Barca|Cuando el amor no es locura, no es amor.
+Fernando de Rojas|No hay cosa más difícil de sufrir que la prosperidad.`;
 
 function parse(s) {
   return s.split('\n').map(l => l.trim()).filter(Boolean).map(l => {

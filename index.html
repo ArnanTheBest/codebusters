@@ -77,6 +77,7 @@ button{cursor:pointer}
     <div class="seg" id="divSeg"><button data-div="C" aria-pressed="true">Div C</button><button data-div="B" aria-pressed="false">Div B</button></div>
     <select id="cipherSel" aria-label="Cipher"></select>
     <div class="seg" id="lvlSeg"><button data-l="regional" aria-pressed="true">Regional</button><button data-l="state" aria-pressed="false">State</button></div>
+    <label>Difficulty <select id="optDiff"><option value="standard">Standard</option><option value="hard">Hard</option><option value="expert">Expert</option></select></label>
     <label>Length <select id="optLen"><option value="any">Any</option><option value="short">Short</option><option value="medium">Medium</option><option value="long">Long</option></select></label>
     <label id="autoWrap"><input type="checkbox" id="optAuto" checked style="width:20px;height:20px;accent-color:#e8b931"> Auto-fill</label>
     <label id="alphaWrap">Alphabet <select id="optAlpha"><option value="any">Any</option><option value="random">Random</option><option value="K1">K1</option><option value="K2">K2</option><option value="K3">K3</option></select></label>
@@ -237,10 +238,10 @@ table.pt{border-collapse:collapse;width:100%;margin:8px 0;font-size:15px}
 </section>
 </main>
 
-<script src="data.js?v=6"></script>
-<script src="cipher.js?v=6"></script>
-<script src="manual.js?v=6"></script>
-<script src="app.js?v=6"></script>
+<script src="data.js?v=7"></script>
+<script src="cipher.js?v=7"></script>
+<script src="manual.js?v=7"></script>
+<script src="app.js?v=7"></script>
 <script>
 if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
   addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
