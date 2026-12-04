@@ -219,13 +219,17 @@ function genFrac(r, o) {
   const kw = pick(r, WORDS().KW), K = keyed(kw, AZ);
   const cells = []; for (let i = 0; i < m.length; i += 3) { const t = m.slice(i, i + 3); const c = K[TRIP.indexOf(t)]; cells.push({ c, k: c, a: '', trip: t }); }
   const sol = {}; TRIP.forEach((t, i) => sol[K[i]] = t);
-  const longw = ws.filter(w => w.length >= 4 && (DIFF === 'standard' || w.length <= 5));
-  let crib = longw.length ? pick(r, longw) : ws.join('').slice(0, 4);
+  const idxs = ws.map((w, i) => i).filter(i => ws[i].length >= 4 && (DIFF === 'standard' || ws[i].length <= 5));
+  const wi = idxs.length ? pick(r, idxs) : 0;
+  let crib = ws[wi].length >= 4 ? ws[wi] : ws.join('').slice(0, 4);
   if (DIFF === 'expert' && crib.length > 4) crib = crib.slice(0, 4);
+  let mpos = 0; for (let i = 0; i < wi; i++) mpos += [...ws[i]].map(c => MORSE[c]).join('x').length + 2;
+  const mlen = [...crib].map(c => MORSE[c]).join('x').length;
+  const cFrom = Math.floor(mpos / 3) + 1, cTo = Math.floor((mpos + mlen - 1) / 3) + 1;
   return finish({
     type: 'frac', name: 'Fractionated Morse', mode: 'fm', words: chunk(cells, 5), sol, quote: q, kw, answer: ws.join(''),
     tags: ['Keyed alphabet', 'Crib ' + crib.length + ' letters'], base: 400, par: 900,
-    info: [['Crib', 'The plaintext contains the word ' + crib + '.']],
+    info: [['Crib', crib + ' is in the plaintext. Its Morse code falls under cipher letters ' + cFrom + '–' + cTo + '.']],
     intro: 'The message was turned into Morse (x between letters, xx between words), cut into triplets, and each triplet was swapped for a letter of a keyed alphabet. Type a triplet like .-x under each letter.',
   });
 }
@@ -255,8 +259,7 @@ function solveCrypta(W, given, limit) {
   col(0, 0); return out;
 }
 function genCrypta(r, o) {
-  const maxG = DIFF === 'expert' ? 0 : DIFF === 'hard' ? 1 : (o.level === 'state' ? 1 : 2);
-  const list = G.CB_CRYPTA.filter(x => Object.keys(x[3]).length <= maxG);
+  const list = G.CB_CRYPTA.filter(x => !Object.keys(x[3]).length);
   const [A, B, C, given, opts] = pick(r, list.length ? list : G.CB_CRYPTA);
   const sol = solveCrypta([A, B, C], given, 2)[0];
   const words = shuffle(r, opts);
@@ -269,7 +272,7 @@ function genCrypta(r, o) {
     type: 'crypta', name: 'Cryptarithm', mode: 'sub', sol: dsol, words: cells, tol: 0, eq: 'same',
     lines: sub ? [C, B, A] : [A, B, C], op: sub ? '−' : '+', given, letters, csol: sol,
     quote: { t: phrase.join(' '), a: 'Cryptarithm' }, tags: ['Base 10', sub ? 'Subtraction' : 'Addition'], base: 350, par: 600,
-    info: Object.keys(given).length ? [['Given', Object.keys(given).map(k => k + ' = ' + given[k]).join(', ')]] : [],
+    info: [],
     intro: 'Each letter is a different digit and no number starts with 0. Solve the equation, then use your digits to decode the numbers below into words.',
   });
 }
@@ -370,11 +373,11 @@ function genHomo(r, o) {
     const bs = shuffle(r, [0, 1, 2, 3]).slice(0, 2).sort();
     info.push(['Given', bs.map(b => fmt(25 * b + 1) + '–' + fmt(25 * b + 25) + ' starts at ' + kw[b]).join('; ') + '.']);
   } else {
-    let crib = null, pos = 0;
+    let crib = null, pos = 0, cAt = 0;
     const wl = shuffle(r, text.split(' ').filter(w => !/'/.test(w))); if (DIFF !== 'standard') wl.sort((a, b) => a.length - b.length);
-    for (const w of wl) { const lw = lettersOf(w, AZ); if (lw.length < 4) continue; const at = L.indexOf(lw); if (at < 0) continue; const bands = new Set(cells.slice(at, at + lw.length).map(c => c.band)); if (bands.size >= 2) { crib = lw; break; } }
-    if (!crib) { crib = L.slice(0, 6); }
-    info.push(['Crib', 'The plaintext contains ' + crib + '.']);
+    for (const w of wl) { const lw = lettersOf(w, AZ); if (lw.length < 4) continue; const at = L.indexOf(lw); if (at < 0) continue; const bands = new Set(cells.slice(at, at + lw.length).map(c => c.band)); if (bands.size >= 2) { crib = lw; cAt = at; break; } }
+    if (!crib) { crib = L.slice(0, 6); cAt = 0; }
+    info.push(['Crib', crib + ' is under numbers ' + (cAt + 1) + '–' + (cAt + crib.length) + ' (counting from the first number).']);
   }
   return finish({
     type: 'homo', name: 'Homophonic', mode: 'sub', words: chunk(cells, 5), sol, quote: q, eq: 'same', ijTok: true, kw, hkw: kw,
