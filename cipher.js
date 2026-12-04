@@ -293,7 +293,11 @@ function genNihilist(r, o) {
   const S = sq25(polyKW);
   const cells = [...L].map((ch, i) => ({ c: String(coord(S, ch) + coord(S, key[i % key.length])), a: ch }));
   const info = [];
-  if (state) { info.push(['Crib', 'The plaintext begins with ' + L.slice(0, Math.min(L.length, 2 * key.length)) + '.']); }
+  if (state) {
+    const kl = key.length, lo = Math.max(3, kl - ri(r, 0, 2)), hi = Math.max(lo + 2, kl + ri(r, 0, 2));
+    info.push(['Key length', 'The key is between ' + lo + ' and ' + hi + ' letters long.']);
+    info.push(['Crib', 'The plaintext begins with ' + L.slice(0, Math.min(L.length, 2 * key.length)) + '.']);
+  }
   else { info.push(['Polybius keyword', polyKW]); info.push(['Key', key]); }
   return finish({
     type: 'nihilist', name: 'Nihilist', mode: 'cell', words: chunk(cells, 5), quote: q, eq: 'ij', polyKW, key,
