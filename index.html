@@ -68,8 +68,7 @@ button{cursor:pointer}
 .seg button{border:0;background:var(--panel2);padding:0 14px;min-height:40px;font-weight:700;color:var(--mute)}
 .seg button[aria-pressed=true]{background:var(--goldd);color:var(--gold)}
 .ctrl label{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:15px}
-.layout{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:20px;align-items:start;padding-bottom:40px}
-@media(max-width:1000px){.layout{grid-template-columns:minmax(0,1fr)}}
+.layout{display:block;padding-bottom:24px}
 @media(max-width:600px){.ctrl{gap:8px}#cipherSel{flex:1 1 100%;order:-1}.ctrl label{font-size:14px}.ctrl select{min-height:40px}.seg button{padding:0 10px}}
 </style>
 <main>
@@ -79,6 +78,7 @@ button{cursor:pointer}
     <select id="cipherSel" aria-label="Cipher"></select>
     <div class="seg" id="lvlSeg"><button data-l="regional" aria-pressed="true">Regional</button><button data-l="state" aria-pressed="false">State</button></div>
     <label>Length <select id="optLen"><option value="any">Any</option><option value="short">Short</option><option value="medium">Medium</option><option value="long">Long</option></select></label>
+    <label id="autoWrap"><input type="checkbox" id="optAuto" checked style="width:20px;height:20px;accent-color:#e8b931"> Auto-fill</label>
     <label id="alphaWrap">Alphabet <select id="optAlpha"><option value="any">Any</option><option value="random">Random</option><option value="K1">K1</option><option value="K2">K2</option><option value="K3">K3</option></select></label>
   </div>
 
@@ -96,17 +96,17 @@ button{cursor:pointer}
 .giv button{border:0;background:none;color:var(--gold);text-decoration:underline;padding:0;font-weight:700}
 .eq{margin:14px 16px 0;display:inline-block;font:700 clamp(22px,5vw,30px)/1.35 "Atkinson Hyperlegible Mono",monospace;letter-spacing:.2em;text-align:right;border:1px solid var(--line);background:var(--panel2);padding:8px 16px}
 .eq .u{border-bottom:2px solid var(--ink)}
-.grid{display:flex;flex-wrap:wrap;gap:14px 14px;padding:16px;align-items:flex-end}
+.grid{display:flex;flex-wrap:wrap;gap:18px 34px;padding:16px;align-items:flex-end}
 .w{display:flex;gap:2px;align-items:flex-end}
 .cell{display:flex;flex-direction:column;align-items:center;width:34px}
-.cell .ct{font:700 18px/1.4 "Atkinson Hyperlegible Mono",monospace;white-space:nowrap}
+.cell .ct{font:700 18px/1.4 "Atkinson Hyperlegible Mono",monospace;white-space:nowrap;color:var(--gold)}
 .cell .ab{font:700 11px/1.3 "Atkinson Hyperlegible Mono",monospace;color:var(--gold);letter-spacing:.05em;min-height:14px}
-.cell input{width:34px;height:34px;padding:0;text-align:center;font:700 18px "Atkinson Hyperlegible Mono",monospace;border:1px solid var(--line);border-radius:0;background:var(--panel2);text-transform:uppercase;color:var(--ink)}
+.cell input{width:34px;height:34px;padding:0;text-align:center;font:700 19px "Atkinson Hyperlegible Mono",monospace;border:1px solid #4a4e5a;border-radius:0;background:#262931;text-transform:uppercase;color:#ffffff}
 .cell input:focus{outline:none;border-color:var(--gold);background:var(--goldd)}
 .cell.hl input{border-color:#7a6420}
 .cell input.dup{color:var(--red);border-color:var(--red)}
-.cell input.rv{color:var(--gold)}
-.cell.p{width:auto;min-width:8px}.cell.p .ct{color:var(--mute)}
+.cell input.rv{color:var(--ok)}
+.cell.p{width:auto;min-width:10px}.cell.p .ct{color:var(--gold)}.cell .pp{display:block;height:34px;font:700 19px/34px "Atkinson Hyperlegible Mono",monospace;color:var(--ink)}
 .cell.n2{width:38px}.cell.n3{width:46px}.cell.bac{width:auto;min-width:70px}.cell.bac .ct{font-size:16px;letter-spacing:.03em}
 .cell.fm{width:42px}.cell.fm input{width:42px;height:42px;font-size:14px;letter-spacing:.02em}
 .cell.blank .ct{display:none}
@@ -136,7 +136,7 @@ input.txt:focus{outline:none;border-color:var(--gold)}
 .seg.wrapit{flex-wrap:wrap}
 .shake{animation:sh .3s}
 @keyframes sh{25%,75%{transform:translateX(-5px)}50%{transform:translateX(5px)}}
-@media(max-width:600px){.ph{padding:12px}.grid{padding:12px;gap:12px 10px}.cell{width:30px}.cell input{width:30px;height:30px;font-size:17px}.cell .ct{font-size:17px}.cell.n2{width:34px}.cell.n3{width:40px}.cell.fm,.cell.fm input{width:40px;height:40px}.intro,.giv,.eq{margin-left:12px;margin-right:12px}.xtra,.msg{padding-left:12px;padding-right:12px}.acts{padding:10px 12px;gap:6px}.acts .btn{min-height:44px;font-size:15px}}
+@media(max-width:600px){.ph{padding:12px}.grid{padding:12px;gap:14px 30px}.cell{width:30px}.cell input{width:30px;height:30px;font-size:17px}.cell .pp{height:30px;line-height:30px;font-size:17px}.cell .ct{font-size:17px}.cell.n2{width:34px}.cell.n3{width:40px}.cell.fm,.cell.fm input{width:40px;height:40px}.intro,.giv,.eq{margin-left:12px;margin-right:12px}.xtra,.msg{padding-left:12px;padding-right:12px}.acts{padding:10px 12px;gap:6px}.acts .btn{min-height:44px;font-size:15px}}
 </style>
   <div class="layout">
     <article class="sheet" id="sheet">
@@ -157,43 +157,39 @@ input.txt:focus{outline:none;border-color:var(--gold)}
     </article>
 
 <style>
-.tool{position:sticky;top:12px;max-height:calc(100vh - 24px);display:flex;flex-direction:column;border:1px solid var(--line);background:var(--panel)}
-.dbar{display:none}
-.tbody{overflow:auto;padding:4px 14px 14px}
-.tsec{padding:12px 0;border-bottom:1px solid var(--line)}
-.tsec:last-child{border-bottom:0}
+.tool{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;flex-direction:column;border-top:1px solid var(--line);background:var(--panel);box-shadow:0 -8px 24px rgba(0,0,0,.5)}
+.dbar{display:flex;align-items:center;justify-content:space-between;gap:10px;border:0;background:var(--panel2);min-height:46px;padding:0 max(3vw,14px);font-weight:700;width:100%;text-align:left}
+.dbar span{color:var(--gold)}
+.tbody{max-height:40vh;display:none;overflow:auto;padding:4px max(3vw,14px) 14px}
+.tool.open .tbody{display:flex;flex-wrap:wrap;align-items:flex-start;gap:0 36px;align-content:flex-start}
+.tsec{padding:12px 0;flex:0 1 auto;max-width:100%}
+.tsec.grow{flex:1 1 260px}
 .tsec h3{font-size:17px;margin-bottom:6px;color:var(--gold)}
-.tsec p{margin:0 0 8px;color:var(--mute);font-size:14px}
+.tsec p{margin:0 0 8px;color:var(--mute);font-size:14px;max-width:70ch}
 table.ft{border-collapse:collapse;font-family:"Atkinson Hyperlegible Mono",monospace}
 .ft th,.ft td{border:1px solid var(--line);text-align:center;padding:0;min-width:30px;height:30px;font-size:15px}
+.ft th{color:var(--gold)}
 .ft td.c{color:var(--mute);font-size:13px}
 .ft .lab{font-family:"Atkinson Hyperlegible",sans-serif;font-size:13px;color:var(--mute);text-align:left;padding:0 6px;white-space:nowrap;position:sticky;left:0;background:var(--panel);z-index:1}
-.ft input{width:30px;height:30px;border:0;border-radius:0;background:var(--panel2);text-align:center;font:700 16px "Atkinson Hyperlegible Mono",monospace;text-transform:uppercase;padding:0}
+.ft input{width:30px;height:30px;border:0;border-radius:0;background:#262931;text-align:center;font:700 16px "Atkinson Hyperlegible Mono",monospace;text-transform:uppercase;padding:0;color:#fff}
 .ft input.w3{width:42px;font-size:13px}
 .ft input:focus{outline:none;background:var(--goldd);box-shadow:inset 0 0 0 1px var(--gold)}
 .ft input.dup{color:var(--red)}
-.ft td.dv{color:var(--gold);font-weight:700}
+.ft td.dv{color:var(--ink);font-weight:700}
 .sq td,.sq th{width:40px;height:40px}
 .sq input{width:40px;height:40px;font-size:18px}
 .sq th input{background:var(--goldd);color:var(--gold)}
 .keypad{display:flex;gap:6px}
-.keypad button{flex:1;min-height:48px;border:1px solid var(--line);background:var(--panel2);font:700 22px "Atkinson Hyperlegible Mono",monospace;border-radius:0}
+.keypad button{flex:1;min-width:56px;min-height:48px;border:1px solid var(--line);background:var(--panel2);font:700 22px "Atkinson Hyperlegible Mono",monospace;border-radius:0}
 .symrow{display:flex;flex-wrap:wrap;gap:6px}
 .sym{min-width:58px;min-height:44px;border:1px solid var(--line);background:var(--panel2);display:flex;align-items:center;justify-content:center;gap:8px;font:700 17px "Atkinson Hyperlegible Mono",monospace;padding:0 8px;border-radius:0}
 .sym b{font-size:13px;padding:1px 6px;background:var(--line)}
 .sym b.A{background:var(--gold);color:#16130a}.sym b.B{background:var(--ink);color:#16130a}
-.mini{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:2px 10px;font:700 14px "Atkinson Hyperlegible Mono",monospace}
+.mini{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:2px 10px;font:700 14px "Atkinson Hyperlegible Mono",monospace;max-width:640px}
 .mini span b{color:var(--gold)}
 textarea.notes{width:100%;min-height:90px;border:1px solid var(--line);border-radius:0;background:var(--panel2);padding:8px;font:16px/1.5 "Atkinson Hyperlegible Mono",monospace;resize:vertical}
-@media(max-width:1000px){
- .tool{position:fixed;left:0;right:0;bottom:0;top:auto;max-height:none;z-index:10;border-width:1px 0 0;box-shadow:0 -8px 24px rgba(0,0,0,.5)}
- .dbar{display:flex;align-items:center;justify-content:space-between;gap:10px;border:0;background:var(--panel2);min-height:48px;padding:0 14px;font-weight:700;width:100%;text-align:left}
- .dbar span{color:var(--gold)}
- .tbody{height:46vh;display:none}
- .tool.open .tbody{display:block}
- body{padding-bottom:56px}
- body.dopen{padding-bottom:calc(46vh + 56px)}
-}
+body{padding-bottom:var(--dock,50px)}
+@media(max-width:1000px){.tbody{height:46vh;max-height:none}.tool.open .tbody{display:block}}
 </style>
     <aside class="tool" id="tool" aria-label="Workspace">
       <button class="dbar" id="dbar" aria-expanded="false"><span id="dTitle">Workspace</span><b id="dArrow">Show ▲</b></button>

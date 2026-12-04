@@ -111,10 +111,12 @@ function openType(type) {
 function fillSel() { $('#cipherSel').innerHTML = typesFor(ST.div).map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join(''); }
 const isSubAlpha = t => ['aristo', 'patri', 'xeno', 'timed', 'atbash', 'caesar'].includes(t);
 const HIDE_INFO = ['Answer', 'Clock', 'Note'];
+const useAuto = () => !P || !isSubAlpha(P.type) || ST.opts.autofill !== false;
+const subCells = () => P.mode === 'sub' && !useAuto();
 function cellHTML(c) {
-  const cls = ['cell']; const keyed = P.mode === 'sub' || P.mode === 'fm';
+  const cls = ['cell']; const keyed = (P.mode === 'sub' && useAuto()) || P.mode === 'fm';
   if (P.type === 'bacon') cls.push('bac'); else if (P.mode === 'fm') cls.push('fm'); else if (c.c === '') cls.push('blank'); else if (c.c.length === 3) cls.push('n3'); else if (c.c.length === 2) cls.push('n2');
-  return `<div class="${cls.join(' ')}"><span class="ct">${esc(c.c) || '&nbsp;'}</span>${P.type === 'bacon' ? `<span class="ab" data-ab="${c.i}"></span>` : ''}<input data-i="${c.i}"${keyed ? ` data-k="${esc(c.k)}"` : ''} maxlength="${P.mode === 'fm' ? 3 : 1}" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="${c.c ? 'Under ' + esc(c.c) : 'Letter ' + (c.i + 1)}"></div>`;
+  return `<div class="${cls.join(' ')}"><span class="ct">${esc(c.c) || '&nbsp;'}</span>${P.type === 'bacon' ? `<span class="ab" data-ab="${c.i}"></span>` : ''}<input data-i="${c.i}"${keyed ? ` data-k="${esc(c.k)}"` : ''}${c.k ? ` data-h="${esc(c.k)}"` : ''} maxlength="${P.mode === 'fm' ? 3 : 1}" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="${c.c ? 'Under ' + esc(c.c) : 'Letter ' + (c.i + 1)}"></div>`;
 }
 function givHTML() {
   let h = P.info.filter(([k]) => !HIDE_INFO.includes(k)).map(([k, v]) => `<div><b>${esc(k)}</b>${esc(v)}</div>`).join('');
@@ -128,12 +130,13 @@ function render() {
   if (ST.div === 'B' && (ST.opts.alpha === 'K2' || ST.opts.alpha === 'K3')) ST.opts.alpha = 'any';
   $$('#lvlSeg button').forEach(x => x.setAttribute('aria-pressed', x.dataset.l === ST.opts.level));
   $('#optLen').value = ST.opts.len; $('#optAlpha').value = ST.opts.alpha;
+  $('#autoWrap').style.display = isSubAlpha(ST.cur) || ST.cur === 'mix' ? '' : 'none'; $('#optAuto').checked = ST.opts.autofill !== false;
   $('#alphaWrap').style.display = ['aristo', 'patri', 'xeno', 'mix'].includes(ST.cur) ? '' : 'none';
   $('#pName').textContent = P.name;
   $('#pMeta').textContent = [P.level === 'state' ? 'State / Nationals' : 'Regional'].concat(P.tags).join(' · ');
   $('#pGiv').innerHTML = givHTML();
   $('#pEq').innerHTML = P.type === 'crypta' ? eqHTML() : '';
-  $('#grid').innerHTML = P.words.map(w => `<div class="w">${w.map(c => c.p ? `<div class="cell p"><span class="ct">${esc(c.p)}</span></div>` : cellHTML(c)).join('')}</div>`).join('');
+  $('#grid').innerHTML = P.words.map(w => `<div class="w">${w.map(c => c.p ? `<div class="cell p"><span class="ct">${esc(c.p)}</span><span class="pp">${esc(c.p)}</span></div>` : cellHTML(c)).join('')}</div>`).join('');
   let x = '';
   if (P.mode === 'fm') x = `<div class="live"><small>Your decode so far</small><span id="fmOut">?</span></div>`;
   if (P.type === 'columnar') x = `<div class="live"><small>Ciphertext</small>${esc(P.cipher.match(/.{1,5}/g).join(' '))}</div>`;
@@ -173,12 +176,17 @@ function hudCombo() { $('#combo').textContent = ST.combo; $('#comboBest').textCo
 const inp = (attrs, cls = '') => `<input ${attrs} class="${cls}" autocomplete="off" autocapitalize="characters" spellcheck="false">`;
 function freqHTML(alpha, w3) {
   const cnt = {}; for (const c of P.cells) cnt[c.k] = (cnt[c.k] || 0) + 1;
-  const L = [...alpha];
-  return `<div class="tsec"><h3>Frequency table</h3><p>Typing here fills the puzzle too.${w3 ? ' Use . - x' : ' Red = letter used twice.'}</p><div class="scroll"><table class="ft"><tr><td class="lab">Cipher</td>${L.map(l => `<th>${l}</th>`).join('')}</tr><tr><td class="lab">Count</td>${L.map(l => `<td class="c">${cnt[l] || ''}</td>`).join('')}</tr><tr><td class="lab">${w3 ? 'Morse' : 'Plain'}</td>${L.map(l => `<td>${inp(`data-k="${l}" maxlength="${w3 ? 3 : 1}" aria-label="Replacement for ${l}"`, w3 ? 'w3' : '')}</td>`).join('')}</tr></table></div></div>`;
-}
-function stripHTML(alpha) {
-  const L = [...alpha];
-  return `<div class="tsec"><h3>Alphabet strips</h3><p>Built from your answers. Look for the keyword followed by a run in alphabet order.</p><div class="scroll"><table class="ft"><tr><td class="lab">Plain</td>${L.map(l => `<th>${l}</th>`).join('')}</tr><tr><td class="lab">Cipher (K2/K3)</td>${L.map(l => `<td class="dv" data-st2="${l}"></td>`).join('')}</tr></table></div><div class="scroll" style="margin-top:8px"><table class="ft"><tr><td class="lab">Cipher</td>${L.map(l => `<th>${l}</th>`).join('')}</tr><tr><td class="lab">Plain (K1)</td>${L.map(l => `<td class="dv" data-st1="${l}"></td>`).join('')}</tr></table></div></div>`;
+  const L = [...alpha], ak = P.alphaKind && P.alphaKind !== 'random' ? P.alphaKind : '';
+  const cntRow = `<tr><td class="lab">Frequency</td>${L.map(l => `<td class="c">${cnt[l] || ''}</td>`).join('')}</tr>`;
+  const hdr = `<tr><td class="lab">${ak || (w3 ? 'Cipher' : '')}</td>${L.map(l => `<th>${l}</th>`).join('')}</tr>`;
+  const note = subCells() ? ' Auto-fill is off, so this table is just for notes.' : ' Typing here fills the puzzle too.';
+  if (ak === 'K2' && !w3) {
+    const top = `<tr><td class="lab">Replacement</td>${L.map(l => `<td>${inp(`data-kp="${l}" maxlength="1" aria-label="Cipher letter for plain ${l}"`)}</td>`).join('')}</tr>`;
+    return `<div class="tsec"><h3>Frequency table (K2)</h3><p>Like a real K2 test: write the cipher letter <i>above</i> the plaintext letter it stands for. The keyword shows up in the top row.${note}</p><div class="scroll"><table class="ft">${top}${hdr}${cntRow}</table></div></div>`;
+  }
+  const rep = `<tr><td class="lab">${w3 ? 'Morse' : 'Replacement'}</td>${L.map(l => `<td>${inp(`data-k="${l}" maxlength="${w3 ? 3 : 1}" aria-label="Replacement for ${l}"`, w3 ? 'w3' : '')}</td>`).join('')}</tr>`;
+  const kn = ak === 'K1' ? ' On a K1, the keyword shows up in the Replacement row.' : ak === 'K3' ? ' On a K3, follow the chain to find the keyword (see the Manual).' : '';
+  return `<div class="tsec"><h3>Frequency table${ak ? ' (' + ak + ')' : ''}</h3><p>${w3 ? 'Use . - x.' : 'Red = letter used twice.'}${note}${kn}</p><div class="scroll"><table class="ft">${hdr}${cntRow}${rep}</table></div></div>`;
 }
 function squareHTML(kind) {
   const hdr = i => kind === 'checker' ? inp(`data-s="ch${i}" maxlength="1" aria-label="Column ${i + 1} letter"`) : i + 1;
@@ -191,7 +199,7 @@ function renderTool() {
   const t = P.type; let h = '', title = 'Workspace';
   if (P.info.some(([k]) => !HIDE_INFO.includes(k)) || (t === 'checker' && P.level !== 'state')) h += `<div class="tsec"><h3>Givens</h3><div class="giv" style="margin:0">${givHTML()}</div></div>`;
   if (t === 'atbash') h += `<div class="tsec"><h3>Atbash alphabet</h3><div class="scroll"><table class="ft"><tr><td class="lab">Plain</td>${[...CB.AZ].map(l => `<th>${l}</th>`).join('')}</tr><tr><td class="lab">Cipher</td>${[...CB.AZ].reverse().map(l => `<td>${l}</td>`).join('')}</tr></table></div></div>`;
-  if (isSubAlpha(t)) { h += freqHTML(t === 'xeno' ? CB.ES : CB.AZ); title = 'Frequency table'; if (P.kwAnswer) h += stripHTML(t === 'xeno' ? CB.ES : CB.AZ); }
+  if (isSubAlpha(t)) { h += freqHTML(t === 'xeno' ? CB.ES : CB.AZ); title = 'Frequency table'; }
   else if (t === 'frac') {
     title = 'Keypad & tables';
     h += `<div class="tsec"><h3>Morse keypad</h3><p>Tap a box in the puzzle, then tap symbols.</p><div class="keypad"><button data-kp=".">•</button><button data-kp="-">–</button><button data-kp="x">x</button><button data-kp="back" aria-label="Delete">⌫</button></div></div>` + freqHTML(CB.AZ, true) +
@@ -216,7 +224,7 @@ function renderTool() {
     h += `<div class="tsec"><h3>Letter → digit</h3><p>Work out each letter's digit here. Then decode the numbers under the equation.</p><div class="scroll"><table class="ft"><tr>${P.letters.map(l => `<th>${l}</th>`).join('')}</tr><tr>${P.letters.map(l => `<td>${P.given[l] !== undefined ? `<span class="dv">${P.given[l]}</span>` : inp(`data-s="d${l}" data-dg="1" maxlength="1" inputmode="numeric" aria-label="Digit for ${l}"`)}</td>`).join('')}</tr></table></div></div>` +
       `<div class="tsec"><h3>Digit → letter</h3><div class="scroll"><table class="ft"><tr>${[...Array(10).keys()].map(d => `<th>${d}</th>`).join('')}</tr><tr>${[...Array(10).keys()].map(d => `<td class="dv" data-dl="${d}"></td>`).join('')}</tr></table></div></div>`;
   } else if (t === 'columnar') { title = 'Column workbench'; h += `<div class="tsec"><h3>Column workbench</h3><div id="colWork"></div></div>`; }
-  h += `<div class="tsec"><h3>Scratch notes</h3><textarea class="notes" data-s="notes" aria-label="Scratch notes" spellcheck="false"></textarea></div>`;
+  h += `<div class="tsec grow"><h3>Scratch notes</h3><textarea class="notes" data-s="notes" aria-label="Scratch notes" spellcheck="false"></textarea></div>`;
   $('#tbody').innerHTML = h; $('#dTitle').textContent = title;
 }
 
@@ -249,14 +257,13 @@ function setKey(k, v, src) {
 function fmUser() { const m = P.cells.map(c => { const t = U.map[c.k]; return t && t.length === 3 ? t : '???'; }).join(''); return CB.fmDecode(m); }
 function afterChange() {
   if (!P) return;
-  if (P.mode === 'sub' && P.type !== 'homo') {
+  if (P.mode === 'sub' && P.type !== 'homo' && useAuto()) {
     const used = {}; for (const k in U.map) { const v = U.map[k]; if (v) (used[v] = used[v] || new Set()).add(k); }
     for (const x of $$('input[data-k]')) x.classList.toggle('dup', !!x.value && !!used[x.value] && used[x.value].size > 1);
   }
-  if (P.kwAnswer) {
-    const inv = {}; for (const k in U.map) if (U.map[k]) inv[U.map[k]] = k;
-    for (const el of $$('[data-st2]')) el.textContent = inv[el.dataset.st2] || '';
-    for (const el of $$('[data-st1]')) el.textContent = U.map[el.dataset.st1] || '';
+  if ($('[data-kp]')) {
+    const inv = {}; for (const k in U.map) if (U.map[k]) inv[U.map[k]] = inv[U.map[k]] ? inv[U.map[k]] : k;
+    for (const el of $$('[data-kp]')) if (document.activeElement !== el) el.value = inv[el.dataset.kp] || '';
   }
   if (P.mode === 'fm') {
     const o = $('#fmOut'); if (o) o.textContent = fmUser() || '?';
@@ -278,6 +285,12 @@ document.addEventListener('input', e => {
   if (el.dataset.band !== undefined) {
     let v = clean(el.value); if (v === 'J') v = 'I'; el.value = v; U.s[el.dataset.s] = v; const b = +el.dataset.band;
     for (let j = 0; j < 25; j++) setKey(fmt(25 * b + 1 + j), v ? CB.P25[(CB.P25.indexOf(v) + j) % 25] : '', null);
+    afterChange(); persistSoon(); return;
+  }
+  if (el.dataset.kp !== undefined) {
+    const v = clean(el.value); el.value = v; const plain = el.dataset.kp;
+    for (const k in U.map) if (U.map[k] === plain && k !== v) setKey(k, '', null);
+    if (v) setKey(v, plain, null);
     afterChange(); persistSoon(); return;
   }
   if (el.dataset.s !== undefined) {
@@ -310,7 +323,7 @@ document.addEventListener('focusin', e => {
   const el = e.target; if (!P || el.tagName !== 'INPUT') return;
   if (el.closest('#grid')) lastFocus = el;
   for (const c of $$('.cell.hl')) c.classList.remove('hl');
-  if (el.dataset.k !== undefined && el.closest('#grid')) for (const x of $$(`#grid input[data-k="${CSS.escape(el.dataset.k)}"]`)) x.parentElement.classList.add('hl');
+  if (el.dataset.h !== undefined && el.closest('#grid')) for (const x of $$(`#grid input[data-h="${CSS.escape(el.dataset.h)}"]`)) x.parentElement.classList.add('hl');
   if (el.select && el.maxLength && el.maxLength <= 3) el.select();
 });
 document.addEventListener('click', e => {
@@ -338,7 +351,18 @@ document.addEventListener('click', e => {
 $('#cipherSel').onchange = e => openType(e.target.value);
 $('#optLen').onchange = e => { ST.opts.len = e.target.value; fresh(ST.cur); render(); persist(); };
 $('#optAlpha').onchange = e => { ST.opts.alpha = e.target.value; fresh(ST.cur); render(); persist(); };
-$('#dbar').onclick = () => { const t = $('#tool'), o = !t.classList.contains('open'); t.classList.toggle('open', o); document.body.classList.toggle('dopen', o); $('#dbar').setAttribute('aria-expanded', o); $('#dArrow').textContent = o ? 'Hide ▼' : 'Show ▲'; };
+$('#optAuto').onchange = e => {
+  const on = e.target.checked;
+  if (P && isSubAlpha(P.type) && P.mode === 'sub') {
+    if (on) { for (const c of P.cells) { const v = U.vals[c.i]; if (v && !U.map[c.k]) U.map[c.k] = v; } }
+    else { for (const c of P.cells) U.vals[c.i] = U.map[c.k] || ''; }
+  }
+  ST.opts.autofill = on; render(); persist();
+};
+new ResizeObserver(() => { const t = $('#tool'); document.body.style.setProperty('--dock', (t.style.display === 'none' ? 0 : t.offsetHeight + 8) + 'px'); }).observe($('#tool'));
+function setDock(o) { const t = $('#tool'); t.classList.toggle('open', o); document.body.classList.toggle('dopen', o && !$('#v-practice').hidden); $('#dbar').setAttribute('aria-expanded', o); $('#dArrow').textContent = o ? 'Hide ▼' : 'Show ▲'; }
+setDock(ST.dock != null ? ST.dock : innerWidth > 1000);
+$('#dbar').onclick = () => { const t = $('#tool'), o = !t.classList.contains('open'); ST.dock = o; store.set('cbp.v3', ST); t.classList.toggle('open', o); document.body.classList.toggle('dopen', o); $('#dbar').setAttribute('aria-expanded', o); $('#dArrow').textContent = o ? 'Hide ▼' : 'Show ▲'; };
 
 /* ---------------- Check, hint, reset, solve ---------------- */
 function setMsg(t, cls) { const m = $('#msg'); m.textContent = t; m.className = 'msg' + (cls ? ' ' + cls : ''); }
@@ -346,7 +370,7 @@ function grade() {
   if (P.kwAnswer) { const v = U.s.kw || '', k = P.kw, kd = [...new Set(k)].join(''); return { errs: v === k || v === kd ? 0 : 1, total: 1, kw: true }; }
   if (P.mode === 'fm') { const d = fmUser().replace(/ /g, ''), A = P.answer; let e = Math.abs(d.length - A.length); for (let i = 0; i < Math.min(d.length, A.length); i++) if (d[i] !== A[i]) e++; return { errs: e, total: A.length }; }
   const eq = CB.EQ[P.eq]; let e = 0;
-  for (const c of P.cells) { const u = P.mode === 'sub' ? (U.map[c.k] || '') : (U.vals[c.i] || ''); if (!eq(u, c.a)) e++; }
+  for (const c of P.cells) { const u = P.mode === 'sub' && !subCells() ? (U.map[c.k] || '') : (U.vals[c.i] || ''); if (!eq(u, c.a)) e++; }
   return { errs: e, total: P.cells.length };
 }
 function check() {
@@ -363,7 +387,12 @@ function check() {
 function hint() {
   if (!P || R.done) return;
   const eq = CB.EQ[P.eq];
-  if (P.mode === 'sub' || P.mode === 'fm') {
+  if (subCells()) {
+    const keys = [...new Set(P.cells.filter(c => !eq(U.vals[c.i] || '', c.a)).map(c => c.k))];
+    if (!keys.length) { setMsg(P.kwAnswer ? 'The plaintext is done. The keyword is up to you.' : 'Nothing left to reveal. Try Check.'); return; }
+    const k = keys[Math.floor(Math.random() * keys.length)];
+    for (const c of P.cells) if (c.k === k) { U.vals[c.i] = c.a; const el = $(`#grid input[data-i="${c.i}"]`); el.value = c.a; el.classList.add('rv'); }
+  } else if (P.mode === 'sub' || P.mode === 'fm') {
     const keys = [...new Set(P.cells.map(c => c.k))].filter(k => P.mode === 'fm' ? U.map[k] !== P.sol[k] : !eq(U.map[k] || '', P.sol[k]));
     if (!keys.length) { if (P.kwAnswer) setMsg('The plaintext is done. The keyword is up to you.'); else setMsg('Nothing left to reveal. Try Check.'); return; }
     const k = keys[Math.floor(Math.random() * keys.length)]; setKey(k, P.sol[k], null); for (const x of $$(`input[data-k="${CSS.escape(k)}"]`)) x.classList.add('rv');
@@ -380,7 +409,8 @@ function resetPuzzle() {
 }
 function solveAll() {
   if (!P || R.done) return;
-  if (P.mode === 'sub' || P.mode === 'fm') { for (const c of P.cells) setKey(c.k, P.sol[c.k], null); for (const x of $$('#grid input')) x.classList.add('rv'); }
+  if (subCells()) { for (const c of P.cells) setKey(c.k, P.sol[c.k], null); P.cells.forEach(c => U.vals[c.i] = c.a); for (const x of $$('#grid input')) { x.value = U.vals[+x.dataset.i]; x.classList.add('rv'); } }
+  else if (P.mode === 'sub' || P.mode === 'fm') { for (const c of P.cells) setKey(c.k, P.sol[c.k], null); for (const x of $$('#grid input')) x.classList.add('rv'); }
   else { P.cells.forEach(c => U.vals[c.i] = c.a); for (const x of $$('#grid input')) { x.value = U.vals[+x.dataset.i]; x.classList.add('rv'); } }
   if (P.type === 'bacon') { for (const s of P.syms) U.ab[s] = P.symA.includes(s) ? 'A' : 'B'; restore(); }
   if (P.type === 'crypta') { for (const l of P.letters) if (P.given[l] === undefined) U.s['d' + l] = String(P.csol[l]); restore(); }
