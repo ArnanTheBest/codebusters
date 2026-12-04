@@ -98,6 +98,7 @@ function fresh(type) {
   if (ST.div === 'B' && !['any', 'random', 'K1'].includes(o.alpha)) o.alpha = 'any';
   P = CB.generate(type, seed, o);
   U = emptyU(); R = { el: 0, tS: Date.now(), done: false, hints: 0, solved: false, revealed: false, rc: false }; CT = null;
+  if (P.type === 'porta' && P.level !== 'state') U.s.pk = P.keyword;
 }
 function openType(type) {
   if (P) persist();
@@ -116,7 +117,7 @@ const subCells = () => P.mode === 'sub' && !useAuto();
 function cellHTML(c) {
   const cls = ['cell']; const keyed = (P.mode === 'sub' && useAuto()) || P.mode === 'fm';
   if (P.type === 'bacon') cls.push('bac'); else if (P.mode === 'fm') cls.push('fm'); else if (c.c === '') cls.push('blank'); else if (c.c.length === 3) cls.push('n3'); else if (c.c.length === 2) cls.push('n2');
-  return `<div class="${cls.join(' ')}"><span class="ct">${esc(c.c) || '&nbsp;'}</span>${P.type === 'bacon' ? `<span class="ab" data-ab="${c.i}"></span>` : ''}<input data-i="${c.i}"${keyed ? ` data-k="${esc(c.k)}"` : ''}${c.k ? ` data-h="${esc(c.k)}"` : ''} maxlength="${P.mode === 'fm' ? 3 : 1}" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="${c.c ? 'Under ' + esc(c.c) : 'Letter ' + (c.i + 1)}"></div>`;
+  return `<div class="${cls.join(' ')}">${P.type === 'porta' ? `<span class="kk" data-kk="${c.i}"></span>` : ''}<span class="ct">${esc(c.c) || '&nbsp;'}</span>${P.type === 'bacon' ? `<span class="ab" data-ab="${c.i}"></span>` : ''}<input data-i="${c.i}"${keyed ? ` data-k="${esc(c.k)}"` : ''}${c.k ? ` data-h="${esc(c.k)}"` : ''} maxlength="${P.mode === 'fm' ? 3 : 1}" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="${c.c ? 'Under ' + esc(c.c) : 'Letter ' + (c.i + 1)}"></div>`;
 }
 function givHTML() {
   let h = P.info.filter(([k]) => !HIDE_INFO.includes(k)).map(([k, v]) => `<div><b>${esc(k)}</b>${esc(v)}</div>`).join('');
@@ -140,6 +141,7 @@ function render() {
   let x = '';
   if (P.mode === 'fm') x = `<div class="live"><small>Your decode so far</small><span id="fmOut">?</span></div>`;
   if (P.type === 'columnar') x = `<div class="live"><small>Ciphertext</small>${esc(P.cipher.match(/.{1,5}/g).join(' '))}</div>`;
+  if (P.type === 'porta') x += `<div class="kwrow"><label><input type="checkbox" id="pkShow" style="width:20px;height:20px;accent-color:#e8b931"${ST.opts.portaKey !== false ? ' checked' : ''}> Show key above the text</label><input class="txt" id="pkIn" data-s="pk" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="${P.level === 'state' ? 'Type the key you find' : 'Key'}" aria-label="Key to show above the text" style="width:min(200px,100%)"></div>`;
   if (P.kwAnswer) x += `<div class="kwrow"><label for="kwIn">Keyword</label><input class="txt" id="kwIn" data-s="kw" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Your answer"><span class="note" style="color:var(--mute);font-size:14px">This is what gets checked.</span></div>`;
   $('#xtra').innerHTML = x; $('#xtra').style.display = x ? '' : 'none';
   $('#bHint').textContent = 'Hint';
@@ -270,6 +272,10 @@ function afterChange() {
     const inv = {}; for (const k in U.map) if (U.map[k] && U.map[k].length === 3) inv[U.map[k]] = k;
     for (const el of $$('[data-tr]')) el.textContent = inv[el.dataset.tr] || '';
   }
+  if (P.type === 'porta') {
+    const k = ST.opts.portaKey !== false ? (U.s.pk || '') : '';
+    for (const sp of $$('[data-kk]')) sp.textContent = k ? k[+sp.dataset.kk % k.length] : '';
+  }
   if (P.type === 'bacon') for (const sp of $$('[data-ab]')) { const c = P.cells[+sp.dataset.ab]; sp.textContent = c.g.map(s => U.ab[s] || '·').join(''); }
   if (P.type === 'crypta') {
     const inv = {}; for (const l of P.letters) { const v = P.given[l] !== undefined ? String(P.given[l]) : U.s['d' + l]; if (v) inv[v] = inv[v] ? '#' : l; }
@@ -296,7 +302,7 @@ document.addEventListener('input', e => {
   if (el.dataset.s !== undefined) {
     let v = el.value;
     if (el.dataset.dg) v = v.replace(/\D/g, '').slice(-1);
-    else if (el.dataset.s === 'kw') v = CB.lettersOf(CB.norm(v), CB.AZ);
+    else if (el.dataset.s === 'kw' || el.dataset.s === 'pk') v = CB.lettersOf(CB.norm(v), CB.AZ);
     else if (el.dataset.s !== 'notes') v = clean(v);
     if (el.value !== v) el.value = v; U.s[el.dataset.s] = v;
     if (v && el.closest('.sq') ) { const l = $$('.sq input'), i = l.indexOf(el); if (l[i + 1]) l[i + 1].focus(); }
@@ -351,6 +357,7 @@ document.addEventListener('click', e => {
 $('#cipherSel').onchange = e => openType(e.target.value);
 $('#optLen').onchange = e => { ST.opts.len = e.target.value; fresh(ST.cur); render(); persist(); };
 $('#optAlpha').onchange = e => { ST.opts.alpha = e.target.value; fresh(ST.cur); render(); persist(); };
+document.addEventListener('change', e => { if (e.target.id === 'pkShow') { ST.opts.portaKey = e.target.checked; afterChange(); persist(); } });
 $('#optAuto').onchange = e => {
   const on = e.target.checked;
   if (P && isSubAlpha(P.type) && P.mode === 'sub') {
@@ -434,6 +441,7 @@ function hint() {
 function resetPuzzle() {
   if (!P) return;
   U = emptyU(); R = { el: 0, tS: Date.now(), done: false, hints: 0, solved: false, revealed: false, rc: false }; CT = null;
+  if (P.type === 'porta' && P.level !== 'state') U.s.pk = P.keyword;
   render(); persist(); setMsg('Cleared. Same puzzle, fresh start.');
 }
 function solveAll() {
