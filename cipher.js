@@ -191,7 +191,7 @@ function genBacon(r, o) {
     info.push(['Crib', 'The plaintext begins with ' + crib + '.']);
   }
   return finish({
-    type: 'bacon', name: 'Baconian', mode: 'cell', words: cells.map(c => [c]), quote: q, eq: 'bacon',
+    type: 'bacon', name: 'Baconian', mode: 'cell', words: cells.map(c => [c]), quote: q, eq: 'same',
     tags: [variant === 'letters' ? 'Letter groups' : 'Symbol groups', '24-letter table'],
     base: variant === 'letters' ? 400 : 300, par: 480, info,
     syms: used.sort((x, y) => x.localeCompare(y)), symA: A, variant,
@@ -319,7 +319,7 @@ const coord = (S, ch) => { const i = S.indexOf(ch === 'J' ? 'I' : ch); return ((
 function genNihilist(r, o) {
   const state = o.level === 'state';
   const q = pickQuote(r, 'en', ...lenR(o.len, [45, 100]).map((v, i) => i ? Math.min(v, 120) : v), o.core);
-  const L = ij(lettersOf(norm(q.t), AZ));
+  const L = lettersOf(norm(q.t), AZ);
   const polyKW = pick(r, WORDS().KW), key = pick(r, WORDS().KW.filter(w => w.length >= 3 && w.length <= 6 && w !== polyKW));
   const S = sq25(polyKW);
   const cells = [...L].map((ch, i) => ({ c: String(coord(S, ch) + coord(S, key[i % key.length])), a: ch }));
@@ -331,7 +331,7 @@ function genNihilist(r, o) {
   }
   else { info.push(['Polybius keyword', polyKW]); info.push(['Key', key]); }
   return finish({
-    type: 'nihilist', name: 'Nihilist', mode: 'cell', words: chunk(cells, 5), quote: q, eq: 'ij', polyKW, key,
+    type: 'nihilist', name: 'Nihilist', mode: 'cell', words: chunk(cells, 5), quote: q, eq: 'same', polyKW, key,
     tags: [state ? 'Cryptanalysis' : 'Keys given', '5×5 Polybius'], base: state ? 450 : 300, par: state ? 1000 : 720, info,
     intro: 'Each number is a plaintext letter\'s Polybius coordinates (row then column) plus the coordinates of a key letter. Subtract the key, then look up the square. I and J share a cell.',
   });
@@ -339,17 +339,17 @@ function genNihilist(r, o) {
 function genChecker(r, o) {
   const state = o.level === 'state';
   const q = pickQuote(r, 'en', ...lenR(o.len, [45, 100]).map((v, i) => i ? Math.min(v, 120) : v), o.core);
-  const text = norm(q.t), L = ij(lettersOf(text, AZ));
+  const text = norm(q.t), L = lettersOf(text, AZ);
   const polyKW = pick(r, WORDS().KW), rowW = pick(r, WORDS().ISO5);
   const colW = pick(r, WORDS().ISO5.filter(w => ![...w].some(c => rowW.includes(c))));
-  const S = sq25(polyKW), enc = ch => { const i = S.indexOf(ch); return rowW[(i / 5) | 0] + colW[i % 5]; };
+  const S = sq25(polyKW), enc = ch => { const i = S.indexOf(ch === 'J' ? 'I' : ch); return rowW[(i / 5) | 0] + colW[i % 5]; };
   const cells = [...L].map(ch => { const p = enc(ch); return { c: p, k: p, a: ch }; });
   const sol = {}; for (const ch of P25) sol[enc(ch)] = ch;
   const info = [];
   if (state) { const w = cribWord(r, ij(text), AZ, 5); info.push(['Crib', 'The plaintext contains ' + (DIFF === 'standard' ? (w || L.slice(0, 5)) : (w ? w.slice(0, 5) : L.slice(0, 5))) + '.']); }
   else info.push(['Polybius keyword', polyKW]);
   return finish({
-    type: 'checker', name: 'Checkerboard', mode: 'sub', words: chunk(cells, 5), sol, quote: q, eq: 'ij', polyKW, rowW, colW,
+    type: 'checker', name: 'Checkerboard', mode: 'sub', words: chunk(cells, 5), sol, quote: q, eq: 'same', ijTok: true, polyKW, rowW, colW,
     tags: [state ? 'Cryptanalysis' : 'Polybius key given', 'Two 5-letter keywords'], base: state ? 500 : 350, par: state ? 1000 : 720, info,
     intro: 'A keyed 5×5 square labels its rows with one 5-letter word and its columns with another. Each plaintext letter becomes row letter + column letter. I and J share a cell.',
   });
@@ -359,8 +359,8 @@ function genChecker(r, o) {
 function genHomo(r, o) {
   const state = o.level === 'state';
   const q = pickQuote(r, 'en', ...lenR(o.len, [60, 120]), o.core);
-  const text = ij(norm(q.t)), L = lettersOf(text, AZ);
-  const kw = pick(r, WORDS().ISO4), idx = ch => P25.indexOf(ch);
+  const text = norm(q.t), L = lettersOf(text, AZ);
+  const kw = pick(r, WORDS().ISO4), idx = ch => P25.indexOf(ch === 'J' ? 'I' : ch);
   const num = (b, ch) => 25 * b + 1 + ((idx(ch) - idx(kw[b])) % 25 + 25) % 25;
   const fmt = n => n === 100 ? '00' : String(n).padStart(2, '0');
   const cells = [...L].map(ch => { const b = ri(r, 0, 3), k = fmt(num(b, ch)); return { c: k, k, a: ch, band: b }; });
@@ -377,7 +377,7 @@ function genHomo(r, o) {
     info.push(['Crib', 'The plaintext contains ' + crib + '.']);
   }
   return finish({
-    type: 'homo', name: 'Homophonic', mode: 'sub', words: chunk(cells, 5), sol, quote: q, eq: 'ij', kw, hkw: kw,
+    type: 'homo', name: 'Homophonic', mode: 'sub', words: chunk(cells, 5), sol, quote: q, eq: 'same', ijTok: true, kw, hkw: kw,
     tags: ['4-letter keyword', 'Numbers 01–00'], base: 450, par: 900, info,
     intro: 'Numbers 01–100 (100 is written 00) are four bands of 25. Each band runs through the 25-letter alphabet (I/J together) starting at one keyword letter. Every letter has four possible numbers.',
   });
@@ -394,7 +394,7 @@ function genShiftLike(r, o, kind) {
   const sol = {}; for (const p in map) sol[map[p]] = p;
   return finish({
     type: kind, name: kind === 'atbash' ? 'Atbash' : 'Caesar', mode: 'sub', alpha: AZ, words, sol, quote: q, shift,
-    tags: [kind === 'atbash' ? 'A↔Z, B↔Y…' : 'Shift unknown', 'Division B'], base: 150, par: 300, info: [],
+    tags: [kind === 'atbash' ? 'A↔Z, B↔Y…' : 'Shift unknown'], base: 150, par: 300, info: [],
   });
 }
 
@@ -423,7 +423,7 @@ const GEN = {
 function generate(type, seed, o) {
   const r = rng(seed);
   DIFF = o.diff || 'hard';
-  if (type === 'mix') type = pick(r, TYPES.filter(t => !t.div || t.div === o.div).map(t => t.id));
+  if (type === 'mix') type = pick(r, TYPES.map(t => t.id));
   const P = GEN[type](r, o); P.seed = seed; P.level = o.level; P.type = P.type || type;
   if (P.quote) P.quote = { t: P.quote.t, a: P.quote.a };
   return P;

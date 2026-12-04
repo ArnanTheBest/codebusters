@@ -21,7 +21,10 @@
    PICTURE: the cipher itself, letter over square answer box, fills the first screen.
    COLOUR and TYPE: near-black desk, warm off-white ink, one gold accent; Atkinson Hyperlegible + its Mono for ciphertext.
    LAYOUT: thin bar, one control row, worksheet left with a pinned workspace (right on desktop, bottom drawer on phones). */
-:root{color-scheme:dark;--bg:#0f1013;--panel:#16171c;--panel2:#1d1f25;--line:#2c2f38;--ink:#ecebe6;--mute:#9c9ea8;--gold:#e8b931;--goldd:#3a2f10;--red:#ff7a7a;--ok:#7bd88f}
+:root{color-scheme:dark;--bg:#0f1013;--panel:#16171c;--panel2:#1d1f25;--line:#2c2f38;--ink:#ecebe6;--mute:#9c9ea8;--gold:#e8b931;--goldd:#3a2f10;--red:#ff7a7a;--ok:#7bd88f;--box:#262931;--boxtxt:#ffffff;--boxline:#4a4e5a;--faint:#7d8190;--scale:1}
+:root[data-theme=light]{color-scheme:light;--bg:#ffffff;--panel:#f5f6f8;--panel2:#eceef2;--line:#d3d7df;--ink:#16181d;--mute:#5b6070;--gold:#8a5d00;--goldd:#fdf0cc;--red:#c62828;--ok:#1d7a3a;--box:#ffffff;--boxtxt:#111318;--boxline:#9aa0ad;--faint:#8a8f9c}
+.sheet,.mbody,.tbody{zoom:var(--scale)}
+body.notimer .clock{display:none}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:16px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
@@ -34,7 +37,7 @@ button{cursor:pointer}
 .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
 .btn{min-height:42px;padding:0 16px;border:1px solid var(--line);background:var(--panel2);border-radius:2px;font-weight:700}
 .btn:hover{border-color:var(--mute)}
-.btn.pri{background:var(--gold);border-color:var(--gold);color:#16130a}
+.btn.pri{background:var(--gold);border-color:var(--gold);color:var(--bg)}
 .btn:disabled{opacity:.4;cursor:default}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -45,7 +48,21 @@ button{cursor:pointer}
 .bar{border-bottom:1px solid var(--line);background:var(--panel)}
 .bar .wrap{display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap;min-height:56px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px;margin-right:auto}
-.brand svg{flex:none}
+.brand svg{flex:none;color:var(--gold)}
+.setb{border:1px solid var(--line);background:none;width:38px;height:38px;display:grid;place-items:center;color:var(--mute);border-radius:2px}
+.setb:hover{color:var(--ink)}
+.setp{position:fixed;top:60px;right:max(3vw,12px);z-index:30;width:min(340px,calc(100vw - 24px));max-height:calc(100vh - 80px);overflow:auto;background:var(--panel);border:1px solid var(--line);box-shadow:0 12px 32px rgba(0,0,0,.45);padding:14px 16px}
+.setp[hidden]{display:none}
+.setp h3{font-size:18px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+.setp h4{font-size:14px;color:var(--mute);margin:12px 0 6px;font-weight:700}
+.setp .seg button{min-height:36px}
+.setp label{display:flex;align-items:center;gap:10px;min-height:36px;font-size:15px}
+.setp input[type=checkbox]{width:20px;height:20px;accent-color:var(--gold)}
+.xbtn{border:0;background:none;color:var(--mute);font-size:22px;line-height:1;padding:4px 8px}
+.optt{border:0;background:none;color:var(--faint);font-size:13px;padding:4px 2px;margin-left:auto;text-decoration:underline;text-underline-offset:3px}
+.optt:hover{color:var(--ink)}
+body.optsHidden .ctrl>:not(#cipherSel):not(#optToggle){display:none}
+body.optsHidden .ctrl{padding:10px 0;flex-wrap:nowrap}body.optsHidden #cipherSel{flex:1 1 auto;order:0}
 .combo{font-size:15px;color:var(--mute);white-space:nowrap}
 .combo b{color:var(--gold);font-size:18px}
 .tabs{display:flex;gap:0}
@@ -54,10 +71,25 @@ button{cursor:pointer}
 @media(max-width:600px){.bar .wrap{gap:0 12px}.brand{font-size:17px}.tabs button{min-height:46px;padding:0 10px}.combo{order:2}}
 </style>
 <header class="bar"><div class="wrap">
-  <div class="brand"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="1" width="24" height="24" fill="none" stroke="#e8b931" stroke-width="2"/><path d="M6 9h4M12 9h8M6 13h7M15 13h5M6 17h10" stroke="#e8b931" stroke-width="2"/></svg>Codebusters Practice</div>
+  <div class="brand"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="1" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6 9h4M12 9h8M6 13h7M15 13h5M6 17h10" stroke="currentColor" stroke-width="2"/></svg>Codebusters Practice</div>
   <span class="combo" title="Solves in a row with no hints or revealed solutions">Combo <b id="combo">0</b> <span id="comboBest"></span></span>
+  <button class="setb" id="setBtn" aria-label="Settings" title="Settings"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   <nav class="tabs" role="tablist"><button role="tab" aria-selected="true" data-tab="practice">Practice</button><button role="tab" aria-selected="false" data-tab="manual">Manual</button></nav>
 </div></header>
+<div class="setp" id="setPanel" hidden role="dialog" aria-label="Settings">
+  <h3>Settings <button class="xbtn" id="setClose" aria-label="Close settings">×</button></h3>
+  <h4>Theme</h4><div class="seg"><button data-set="theme:dark">Dark</button><button data-set="theme:light">Light</button></div>
+  <h4>Text size</h4><div class="seg"><button data-set="scale:0.9">S</button><button data-set="scale:1">M</button><button data-set="scale:1.15">L</button><button data-set="scale:1.3">XL</button></div>
+  <h4>Solving</h4>
+  <label><input type="checkbox" data-chk="advance"> Jump to the next box after typing</label>
+  <label><input type="checkbox" data-chk="hl"> Highlight matching cipher letters</label>
+  <label><input type="checkbox" data-chk="confirm"> Ask before showing the solution</label>
+  <h4>Display</h4>
+  <label><input type="checkbox" data-chk="timer"> Show the timer</label>
+  <label><input type="checkbox" data-chk="combo"> Show the combo counter</label>
+  <h4>Saved puzzles</h4>
+  <button class="btn" id="resetAll" style="width:100%">Erase all saved puzzles</button>
+</div>
 
 <style>
 .view[hidden]{display:none}
@@ -74,13 +106,13 @@ button{cursor:pointer}
 <main>
 <section class="view wrap" id="v-practice">
   <div class="ctrl">
-    <div class="seg" id="divSeg"><button data-div="C" aria-pressed="true">Div C</button><button data-div="B" aria-pressed="false">Div B</button></div>
     <select id="cipherSel" aria-label="Cipher"></select>
     <div class="seg" id="lvlSeg"><button data-l="regional" aria-pressed="true">Regional</button><button data-l="state" aria-pressed="false">State</button></div>
     <label>Difficulty <select id="optDiff"><option value="standard">Standard</option><option value="hard">Hard</option><option value="expert">Expert</option></select></label>
     <label>Length <select id="optLen"><option value="any">Any</option><option value="short">Short</option><option value="medium">Medium</option><option value="long">Long</option></select></label>
     <label id="autoWrap"><input type="checkbox" id="optAuto" checked style="width:20px;height:20px;accent-color:#e8b931"> Auto-fill</label>
     <label id="alphaWrap">Alphabet <select id="optAlpha"><option value="any">Any</option><option value="random">Random</option><option value="K1">K1</option><option value="K2">K2</option><option value="K3">K3</option></select></label>
+    <button class="optt" id="optToggle" aria-expanded="true">Hide options ▴</button>
   </div>
 
 <style>
@@ -101,11 +133,12 @@ button{cursor:pointer}
 .w{display:flex;gap:2px;align-items:flex-end}
 .cell{display:flex;flex-direction:column;align-items:center;width:34px}
 .cell .ct{font:700 18px/1.4 "Atkinson Hyperlegible Mono",monospace;white-space:nowrap;color:var(--gold)}
-.cell .kk{font:400 12px/1.2 "Atkinson Hyperlegible Mono",monospace;color:#7d8190;min-height:14px;letter-spacing:.02em}
+.cell .kk{font:400 12px/1.2 "Atkinson Hyperlegible Mono",monospace;color:var(--faint);min-height:14px;letter-spacing:.02em}
 .cell .ab{font:700 11px/1.3 "Atkinson Hyperlegible Mono",monospace;color:var(--gold);letter-spacing:.05em;min-height:14px}
-.cell input{width:34px;height:34px;padding:0;text-align:center;font:700 19px "Atkinson Hyperlegible Mono",monospace;border:1px solid #4a4e5a;border-radius:0;background:#262931;text-transform:uppercase;color:#ffffff}
+.cell input{width:34px;height:34px;padding:0;text-align:center;font:700 19px "Atkinson Hyperlegible Mono",monospace;border:1px solid var(--boxline);border-radius:0;background:var(--box);text-transform:uppercase;color:var(--boxtxt)}
 .cell input:focus{outline:none;border-color:var(--gold);background:var(--goldd)}
-.cell.hl input{border-color:#7a6420}
+.cell.hl input{border-color:var(--gold)}
+.cell input.ijv,.ft input.ijv{font-size:11px;letter-spacing:0}
 .cell input.dup{color:var(--red);border-color:var(--red)}
 .cell input.rv{color:var(--ok)}
 .cell.p{width:auto;min-width:10px}.cell.p .ct{color:var(--gold)}.cell .pp{display:flex;justify-content:center;height:34px;font:700 22px/1 "Atkinson Hyperlegible Mono",monospace;color:var(--ink)}.cell .pp.hi{align-items:flex-start;padding-top:1px}.cell .pp.lo{align-items:flex-end;padding-bottom:2px}.cell .pp.mid{align-items:center}
@@ -134,7 +167,7 @@ input.txt:focus{outline:none;border-color:var(--gold)}
 .colx span{font:700 16px/1.4 "Atkinson Hyperlegible Mono",monospace}
 .colx small{font-size:12px;color:var(--mute)}
 .rowsout{font:700 16px/1.6 "Atkinson Hyperlegible Mono",monospace;overflow-wrap:anywhere;border:1px solid var(--line);background:var(--panel2);padding:8px 12px;margin-top:10px}
-.rowsout mark{background:var(--gold);color:#16130a}
+.rowsout mark{background:var(--gold);color:var(--bg)}
 .seg.wrapit{flex-wrap:wrap}
 .shake{animation:sh .3s}
 @keyframes sh{25%,75%{transform:translateX(-5px)}50%{transform:translateX(5px)}}
@@ -162,7 +195,7 @@ input.txt:focus{outline:none;border-color:var(--gold)}
 .tool{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;flex-direction:column;border-top:1px solid var(--line);background:var(--panel);box-shadow:0 -8px 24px rgba(0,0,0,.5)}
 .dbar{display:flex;align-items:center;justify-content:space-between;gap:10px;border:0;background:var(--panel2);min-height:40px;padding:0 max(3vw,14px);font-weight:700;width:100%;text-align:left;cursor:ns-resize;touch-action:none;user-select:none;-webkit-user-select:none}
 .dgrip{height:18px;cursor:ns-resize;touch-action:none;user-select:none;-webkit-user-select:none;display:flex;align-items:center;justify-content:center;background:var(--panel2);border-top:1px solid var(--line)}
-.dgrip i{display:block;width:56px;height:5px;background:#6a6f7c}
+.dgrip i{display:block;width:56px;height:5px;background:var(--faint)}
 .dgrip:hover i,.dgrip:focus-visible i{background:var(--gold)}
 .dbar span{color:var(--gold)}
 .tbody{max-height:40vh;display:none;overflow:auto;padding:4px max(3vw,14px) 14px}
@@ -176,7 +209,7 @@ table.ft{border-collapse:collapse;font-family:"Atkinson Hyperlegible Mono",monos
 .ft th{color:var(--gold)}
 .ft td.c{color:var(--mute);font-size:13px}
 .ft .lab{font-family:"Atkinson Hyperlegible",sans-serif;font-size:13px;color:var(--mute);text-align:left;padding:0 6px;white-space:nowrap;position:sticky;left:0;background:var(--panel);z-index:1}
-.ft input{width:30px;height:30px;border:0;border-radius:0;background:#262931;text-align:center;font:700 16px "Atkinson Hyperlegible Mono",monospace;text-transform:uppercase;padding:0;color:#fff}
+.ft input{width:30px;height:30px;border:0;border-radius:0;background:var(--box);text-align:center;font:700 16px "Atkinson Hyperlegible Mono",monospace;text-transform:uppercase;padding:0;color:var(--boxtxt)}
 .ft input.w3{width:42px;font-size:13px}
 .ft input:focus{outline:none;background:var(--goldd);box-shadow:inset 0 0 0 1px var(--gold)}
 .ft input.dup{color:var(--red)}
@@ -189,7 +222,7 @@ table.ft{border-collapse:collapse;font-family:"Atkinson Hyperlegible Mono",monos
 .symrow{display:flex;flex-wrap:wrap;gap:6px}
 .sym{min-width:58px;min-height:44px;border:1px solid var(--line);background:var(--panel2);display:flex;align-items:center;justify-content:center;gap:8px;font:700 17px "Atkinson Hyperlegible Mono",monospace;padding:0 8px;border-radius:0}
 .sym b{font-size:13px;padding:1px 6px;background:var(--line)}
-.sym b.A{background:var(--gold);color:#16130a}.sym b.B{background:var(--ink);color:#16130a}
+.sym b.A{background:var(--gold);color:var(--bg)}.sym b.B{background:var(--ink);color:var(--bg)}
 .mini{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:2px 10px;font:700 14px "Atkinson Hyperlegible Mono",monospace;max-width:640px}
 .mini span b{color:var(--gold)}
 textarea.notes{width:100%;min-height:90px;border:1px solid var(--line);border-radius:0;background:var(--panel2);padding:8px;font:16px/1.5 "Atkinson Hyperlegible Mono",monospace;resize:vertical}
@@ -238,10 +271,10 @@ table.pt{border-collapse:collapse;width:100%;margin:8px 0;font-size:15px}
 </section>
 </main>
 
-<script src="data.js?v=7"></script>
-<script src="cipher.js?v=7"></script>
-<script src="manual.js?v=7"></script>
-<script src="app.js?v=7"></script>
+<script src="data.js?v=8"></script>
+<script src="cipher.js?v=8"></script>
+<script src="manual.js?v=8"></script>
+<script src="app.js?v=8"></script>
 <script>
 if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
   addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
