@@ -6,7 +6,7 @@ const mmss = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
 const fmt = n => n === 100 ? '00' : String(n).padStart(2, '0');
 const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };
 const ALLTYPES = CB.TYPES.concat([{ id: 'mix', name: 'Surprise me' }]);
-const typesFor = div => ALLTYPES.filter(t => !t.div || t.div === div);
+const typesFor = () => ALLTYPES;
 
 /* ---------------- Quote bank (built in + public npm quote packages) ---------------- */
 window.CB_CORE = CB.prep(window.CB_CORE_EN, false);
@@ -81,9 +81,11 @@ function bankNote() {
 const ST = Object.assign({ combo: 0, best: 0, cur: 'aristo', div: 'C', opts: { level: 'regional', len: 'any', alpha: 'any', diff: 'hard' }, pz: {} }, store.get('cbp.v3') || (() => {
   const old = store.get('cbp.v2'); if (!old) return {}; const pz = {}; for (const k in old.pz || {}) pz['C:' + k] = old.pz[k]; return Object.assign(old, { pz, div: 'C' });
 })());
-const pzKey = (t = ST.cur) => ST.div + ':' + t;
+ST.div = 'C';
+ST.set = Object.assign({ theme: 'dark', scale: 1, timer: true, advance: true, hl: true, combo: true, confirm: false, opts: true }, ST.set || {});
+const pzKey = (t = ST.cur) => 'C:' + t;
 let P = null, U = null, R = null, CT = null, lastFocus = null, saveT = 0;
-const emptyU = () => ({ map: {}, vals: [], ab: {}, s: {} });
+const emptyU = () => ({ map: {}, vals: [], ab: {}, s: {}, ij: {} });
 const elapsed = () => R ? Math.floor((R.done ? R.el : R.el + (Date.now() - R.tS)) / 1000) : 0;
 function persist() {
   if (P) ST.pz[pzKey()] = { P, U, R: Object.assign({}, R, { el: R.done ? R.el : R.el + (Date.now() - R.tS), tS: 0 }), CT };
@@ -95,7 +97,6 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) persi
 function fresh(type) {
   const seed = (Math.random() * 4294967296) >>> 0;
   const o = Object.assign({}, ST.opts, { div: ST.div });
-  if (ST.div === 'B' && !['any', 'random', 'K1'].includes(o.alpha)) o.alpha = 'any';
   o.diff = ST.opts.diff || 'hard';
   P = CB.generate(type, seed, o); P.diff = o.diff;
   U = emptyU(); R = { el: 0, tS: Date.now(), done: false, hints: 0, solved: false, revealed: false, rc: false }; CT = null;
@@ -127,9 +128,6 @@ function givHTML() {
 }
 function render() {
   fillSel(); $('#cipherSel').value = ST.cur;
-  $$('#divSeg button').forEach(x => x.setAttribute('aria-pressed', x.dataset.div === ST.div));
-  for (const op of $$('#optAlpha option')) op.hidden = ST.div === 'B' && (op.value === 'K2' || op.value === 'K3');
-  if (ST.div === 'B' && (ST.opts.alpha === 'K2' || ST.opts.alpha === 'K3')) ST.opts.alpha = 'any';
   $$('#lvlSeg button').forEach(x => x.setAttribute('aria-pressed', x.dataset.l === ST.opts.level));
   $('#optDiff').value = ST.opts.diff || 'hard'; $('#optLen').value = ST.opts.len; $('#optAlpha').value = ST.opts.alpha;
   $('#autoWrap').style.display = isSubAlpha(ST.cur) || ST.cur === 'mix' ? '' : 'none'; $('#optAuto').checked = ST.opts.autofill !== false;
@@ -155,7 +153,8 @@ function eqHTML() {
   return `<div class="eq"><div>&nbsp;&nbsp;${pad(P.lines[0])}</div><div class="u">${P.op}&nbsp;${pad(P.lines[1])}</div><div>&nbsp;&nbsp;${pad(P.lines[2])}</div></div>`;
 }
 function restore() {
-  for (const el of $$('input[data-k]')) el.value = U.map[el.dataset.k] || '';
+  U.ij = U.ij || {};
+  for (const el of $$('input[data-k]')) { el.value = P.ijTok ? dispVal(el, U.map[el.dataset.k] || '') : (U.map[el.dataset.k] || ''); el.classList.toggle('ijv', el.value.length > 1); }
   for (const el of $$('#grid input[data-i]:not([data-k])')) el.value = U.vals[+el.dataset.i] || '';
   for (const el of $$('[data-s]')) el.value = U.s[el.dataset.s] || '';
   for (const b of $$('[data-si]')) { const s = P.syms[+b.dataset.si], t = b.querySelector('b'); t.textContent = U.ab[s] || '?'; t.className = U.ab[s] || ''; }
@@ -253,9 +252,16 @@ function clean(v, fm) {
   const es = P.type === 'xeno', al = es ? CB.ES : CB.AZ;
   const L = [...CB.norm(v, es)].filter(ch => al.includes(ch)); return L.length ? L[L.length - 1] : '';
 }
+function dispVal(x, v) {
+  if (!P.ijTok) return v;
+  if (x.closest('#grid')) return (U.ij && U.ij[x.dataset.i] && (v === 'I' || v === 'J')) ? U.ij[x.dataset.i] : v;
+  return v === 'I' ? 'I/J' : v;
+}
 function setKey(k, v, src) {
-  U.map[k] = v;
-  for (const x of $$(`input[data-k="${CSS.escape(k)}"]`)) { if (x !== src) x.value = v; x.classList.remove('rv'); }
+  if (P.ijTok && v === 'J') v = 'I';
+  U.map[k] = v; U.ij = U.ij || {};
+  if (P.ijTok && v !== 'I') for (const c of P.cells) if (c.k === k) delete U.ij[c.i];
+  for (const x of $$(`input[data-k="${CSS.escape(k)}"]`)) { if (x !== src) x.value = dispVal(x, v); x.classList.remove('rv'); x.classList.toggle('ijv', x.value.length > 1); }
 }
 function fmUser() { const m = P.cells.map(c => { const t = U.map[c.k]; return t && t.length === 3 ? t : '???'; }).join(''); return CB.fmDecode(m); }
 function afterChange() {
@@ -312,8 +318,11 @@ document.addEventListener('input', e => {
   if (el.dataset.k === undefined && el.dataset.i === undefined) return;
   const fm = P.mode === 'fm';
   const v = clean(el.value, fm); el.value = v; el.classList.remove('rv');
-  if (el.dataset.k !== undefined && (P.mode === 'sub' || fm)) setKey(el.dataset.k, v, el); else U.vals[+el.dataset.i] = v;
-  if (v && (!fm || v.length === 3) && el.closest('#grid')) focusNext(el);
+  if (el.dataset.k !== undefined && (P.mode === 'sub' || fm)) {
+    if (P.ijTok && (v === 'I' || v === 'J')) { setKey(el.dataset.k, 'I', el); if (el.closest('#grid')) { U.ij[el.dataset.i] = v; el.value = v; } else { el.value = 'I/J'; el.classList.add('ijv'); } }
+    else setKey(el.dataset.k, v, el);
+  } else U.vals[+el.dataset.i] = v;
+  if (ST.set.advance && v && (!fm || v.length === 3) && el.closest('#grid')) focusNext(el);
   afterChange(); persistSoon();
 });
 document.addEventListener('keydown', e => {
@@ -330,13 +339,13 @@ document.addEventListener('focusin', e => {
   const el = e.target; if (!P || el.tagName !== 'INPUT') return;
   if (el.closest('#grid')) lastFocus = el;
   for (const c of $$('.cell.hl')) c.classList.remove('hl');
-  if (el.dataset.h !== undefined && el.closest('#grid')) for (const x of $$(`#grid input[data-h="${CSS.escape(el.dataset.h)}"]`)) x.parentElement.classList.add('hl');
+  if (ST.set.hl && el.dataset.h !== undefined && el.closest('#grid')) for (const x of $$(`#grid input[data-h="${CSS.escape(el.dataset.h)}"]`)) x.parentElement.classList.add('hl');
   if (el.select && el.maxLength && el.maxLength <= 3) el.select();
 });
 document.addEventListener('click', e => {
   const b = e.target.closest('button,[data-pos],a[data-go]'); if (!b) return;
   if (b.dataset.tab) { showTab(b.dataset.tab); return; }
-  if (b.dataset.div) { if (ST.div === b.dataset.div) return; persist(); P = null; ST.div = b.dataset.div; if (!typesFor(ST.div).some(t => t.id === ST.cur)) ST.cur = 'aristo'; openType(ST.cur); return; }
+  if (false && b.dataset.div) { if (ST.div === b.dataset.div) return; persist(); P = null; ST.div = b.dataset.div; if (!typesFor(ST.div).some(t => t.id === ST.cur)) ST.cur = 'aristo'; openType(ST.cur); return; }
   if (b.dataset.l) { if (ST.opts.level === b.dataset.l) return; ST.opts.level = b.dataset.l; fresh(ST.cur); render(); persist(); return; }
   if (b.dataset.go) { e.preventDefault(); showTab('practice'); openType(b.dataset.go); window.scrollTo({ top: 0 }); return; }
   if (!P) return;
@@ -408,7 +417,7 @@ function grade() {
   if (P.kwAnswer) { const v = U.s.kw || '', k = P.kw, kd = [...new Set(k)].join(''); return { errs: v === k || v === kd ? 0 : 1, total: 1, kw: true }; }
   if (P.mode === 'fm') { const d = fmUser().replace(/ /g, ''), A = P.answer; let e = Math.abs(d.length - A.length); for (let i = 0; i < Math.min(d.length, A.length); i++) if (d[i] !== A[i]) e++; return { errs: e, total: A.length }; }
   const eq = CB.EQ[P.eq]; let e = 0;
-  for (const c of P.cells) { const u = P.mode === 'sub' && !subCells() ? (U.map[c.k] || '') : (U.vals[c.i] || ''); if (!eq(u, c.a)) e++; }
+  for (const c of P.cells) { let u = P.mode === 'sub' && !subCells() ? (U.map[c.k] || '') : (U.vals[c.i] || ''); if (P.ijTok && u === 'I' && U.ij && U.ij[c.i]) u = U.ij[c.i]; if (!eq(u, c.a)) e++; }
   return { errs: e, total: P.cells.length };
 }
 function check() {
@@ -431,9 +440,11 @@ function hint() {
     const k = keys[Math.floor(Math.random() * keys.length)];
     for (const c of P.cells) if (c.k === k) { U.vals[c.i] = c.a; const el = $(`#grid input[data-i="${c.i}"]`); el.value = c.a; el.classList.add('rv'); }
   } else if (P.mode === 'sub' || P.mode === 'fm') {
-    const keys = [...new Set(P.cells.map(c => c.k))].filter(k => P.mode === 'fm' ? U.map[k] !== P.sol[k] : !eq(U.map[k] || '', P.sol[k]));
+    const keys = [...new Set(P.cells.map(c => c.k))].filter(k => P.mode === 'fm' ? U.map[k] !== P.sol[k] : P.ijTok ? P.cells.some(c => c.k === k && ((U.ij[c.i] && U.map[k] === 'I') ? U.ij[c.i] : (U.map[k] || '')) !== c.a) : !eq(U.map[k] || '', P.sol[k]));
     if (!keys.length) { if (P.kwAnswer) setMsg('The plaintext is done. The keyword is up to you.'); else setMsg('Nothing left to reveal. Try Check.'); return; }
-    const k = keys[Math.floor(Math.random() * keys.length)]; setKey(k, P.sol[k], null); for (const x of $$(`input[data-k="${CSS.escape(k)}"]`)) x.classList.add('rv');
+    const k = keys[Math.floor(Math.random() * keys.length)]; setKey(k, P.sol[k], null);
+    if (P.ijTok && P.sol[k] === 'I') { for (const c of P.cells) if (c.k === k) U.ij[c.i] = c.a; restore(); }
+    for (const x of $$(`input[data-k="${CSS.escape(k)}"]`)) x.classList.add('rv');
   } else {
     const wrong = P.cells.filter(c => !eq(U.vals[c.i] || '', c.a)); if (!wrong.length) { setMsg('Nothing left to reveal. Try Check.'); return; }
     const c = wrong[Math.floor(Math.random() * wrong.length)]; U.vals[c.i] = c.a; const el = $(`#grid input[data-i="${c.i}"]`); el.value = c.a; el.classList.add('rv');
@@ -448,8 +459,10 @@ function resetPuzzle() {
 }
 function solveAll() {
   if (!P || R.done) return;
+  if (ST.set.confirm && !$('#bSolve').dataset.armed) { $('#bSolve').dataset.armed = '1'; $('#bSolve').textContent = 'Sure?'; setTimeout(() => { delete $('#bSolve').dataset.armed; $('#bSolve').textContent = 'Solve'; }, 2500); return; }
+  delete $('#bSolve').dataset.armed; $('#bSolve').textContent = 'Solve';
   if (subCells()) { for (const c of P.cells) setKey(c.k, P.sol[c.k], null); P.cells.forEach(c => U.vals[c.i] = c.a); for (const x of $$('#grid input')) { x.value = U.vals[+x.dataset.i]; x.classList.add('rv'); } }
-  else if (P.mode === 'sub' || P.mode === 'fm') { for (const c of P.cells) setKey(c.k, P.sol[c.k], null); for (const x of $$('#grid input')) x.classList.add('rv'); }
+  else if (P.mode === 'sub' || P.mode === 'fm') { for (const c of P.cells) setKey(c.k, P.sol[c.k], null); if (P.ijTok) { for (const c of P.cells) if (c.a === 'I' || c.a === 'J') U.ij[c.i] = c.a; restore(); } for (const x of $$('#grid input')) x.classList.add('rv'); }
   else { P.cells.forEach(c => U.vals[c.i] = c.a); for (const x of $$('#grid input')) { x.value = U.vals[+x.dataset.i]; x.classList.add('rv'); } }
   if (P.type === 'bacon') { for (const s of P.syms) U.ab[s] = P.symA.includes(s) ? 'A' : 'B'; restore(); }
   if (P.type === 'crypta') { for (const l of P.letters) if (P.given[l] === undefined) U.s['d' + l] = String(P.csol[l]); restore(); }
@@ -459,6 +472,34 @@ function solveAll() {
 }
 $('#bCheck').onclick = check; $('#bHint').onclick = hint; $('#bReset').onclick = resetPuzzle; $('#bSolve').onclick = solveAll;
 $('#bNew').onclick = () => { fresh(ST.cur); render(); persist(); };
+
+/* ---------------- Settings ---------------- */
+function applySettings() {
+  const st = ST.set;
+  document.documentElement.dataset.theme = st.theme;
+  document.documentElement.style.setProperty('--scale', st.scale);
+  document.body.classList.toggle('notimer', !st.timer);
+  $('.combo').style.display = st.combo ? '' : 'none';
+  document.body.classList.toggle('optsHidden', !st.opts);
+  $('#optToggle').textContent = st.opts ? 'Hide options ▴' : 'Options ▾';
+  $('#optToggle').setAttribute('aria-expanded', st.opts);
+  for (const b of $$('[data-set]')) { const [k, v] = b.dataset.set.split(':'); b.setAttribute('aria-pressed', String(st[k]) === v); }
+  for (const c of $$('[data-chk]')) c.checked = !!st[c.dataset.chk];
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-set],#setBtn,#setClose,#optToggle,#resetAll'); if (!b) return;
+  if (b.id === 'setBtn') { $('#setPanel').hidden = !$('#setPanel').hidden; return; }
+  if (b.id === 'setClose') { $('#setPanel').hidden = true; return; }
+  if (b.id === 'optToggle') { ST.set.opts = !ST.set.opts; applySettings(); store.set('cbp.v3', ST); return; }
+  if (b.id === 'resetAll') {
+    if (!b.dataset.armed) { b.dataset.armed = '1'; b.textContent = 'Tap again to erase everything'; setTimeout(() => { delete b.dataset.armed; b.textContent = 'Erase all saved puzzles'; }, 3000); return; }
+    ST.pz = {}; ST.combo = 0; ST.best = 0; P = null; store.set('cbp.v3', ST); hudCombo(); openType(ST.cur); b.textContent = 'Erased'; delete b.dataset.armed; return;
+  }
+  const [k, v] = b.dataset.set.split(':'); ST.set[k] = k === 'scale' ? +v : v; applySettings(); store.set('cbp.v3', ST);
+});
+document.addEventListener('change', e => { const c = e.target; if (c.dataset && c.dataset.chk) { ST.set[c.dataset.chk] = c.checked; applySettings(); store.set('cbp.v3', ST); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') $('#setPanel').hidden = true; });
+applySettings();
 
 /* ---------------- Tabs & boot ---------------- */
 function showTab(id) {
