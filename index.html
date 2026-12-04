@@ -106,7 +106,7 @@ button{cursor:pointer}
 .cell.hl input{border-color:#7a6420}
 .cell input.dup{color:var(--red);border-color:var(--red)}
 .cell input.rv{color:var(--ok)}
-.cell.p{width:auto;min-width:10px}.cell.p .ct{color:var(--gold)}.cell .pp{display:block;height:34px;font:700 19px/34px "Atkinson Hyperlegible Mono",monospace;color:var(--ink)}
+.cell.p{width:auto;min-width:10px}.cell.p .ct{color:var(--gold)}.cell .pp{display:flex;justify-content:center;height:34px;font:700 22px/1 "Atkinson Hyperlegible Mono",monospace;color:var(--ink)}.cell .pp.hi{align-items:flex-start;padding-top:1px}.cell .pp.lo{align-items:flex-end;padding-bottom:2px}.cell .pp.mid{align-items:center}
 .cell.n2{width:38px}.cell.n3{width:46px}.cell.bac{width:auto;min-width:70px}.cell.bac .ct{font-size:16px;letter-spacing:.03em}
 .cell.fm{width:42px}.cell.fm input{width:42px;height:42px;font-size:14px;letter-spacing:.02em}
 .cell.blank .ct{display:none}
@@ -136,7 +136,7 @@ input.txt:focus{outline:none;border-color:var(--gold)}
 .seg.wrapit{flex-wrap:wrap}
 .shake{animation:sh .3s}
 @keyframes sh{25%,75%{transform:translateX(-5px)}50%{transform:translateX(5px)}}
-@media(max-width:600px){.ph{padding:12px}.grid{padding:12px;gap:14px 30px}.cell{width:30px}.cell input{width:30px;height:30px;font-size:17px}.cell .pp{height:30px;line-height:30px;font-size:17px}.cell .ct{font-size:17px}.cell.n2{width:34px}.cell.n3{width:40px}.cell.fm,.cell.fm input{width:40px;height:40px}.intro,.giv,.eq{margin-left:12px;margin-right:12px}.xtra,.msg{padding-left:12px;padding-right:12px}.acts{padding:10px 12px;gap:6px}.acts .btn{min-height:44px;font-size:15px}}
+@media(max-width:600px){.ph{padding:12px}.grid{padding:12px;gap:14px 30px}.cell{width:30px}.cell input{width:30px;height:30px;font-size:17px}.cell .pp{height:30px;font-size:20px}.cell .ct{font-size:17px}.cell.n2{width:34px}.cell.n3{width:40px}.cell.fm,.cell.fm input{width:40px;height:40px}.intro,.giv,.eq{margin-left:12px;margin-right:12px}.xtra,.msg{padding-left:12px;padding-right:12px}.acts{padding:10px 12px;gap:6px}.acts .btn{min-height:44px;font-size:15px}}
 </style>
   <div class="layout">
     <article class="sheet" id="sheet">
@@ -158,7 +158,8 @@ input.txt:focus{outline:none;border-color:var(--gold)}
 
 <style>
 .tool{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;flex-direction:column;border-top:1px solid var(--line);background:var(--panel);box-shadow:0 -8px 24px rgba(0,0,0,.5)}
-.dbar{display:flex;align-items:center;justify-content:space-between;gap:10px;border:0;background:var(--panel2);min-height:46px;padding:0 max(3vw,14px);font-weight:700;width:100%;text-align:left}
+.dbar{display:flex;align-items:center;justify-content:space-between;gap:10px;border:0;border-top:3px solid var(--line);background:var(--panel2);min-height:46px;padding:0 max(3vw,14px);font-weight:700;width:100%;text-align:left;cursor:ns-resize;touch-action:none;user-select:none;position:relative}
+.dbar::before{content:"";position:absolute;left:50%;top:6px;width:44px;height:4px;margin-left:-22px;background:#4a4e5a}
 .dbar span{color:var(--gold)}
 .tbody{max-height:40vh;display:none;overflow:auto;padding:4px max(3vw,14px) 14px}
 .tool.open .tbody{display:flex;flex-wrap:wrap;align-items:flex-start;gap:0 36px;align-content:flex-start}

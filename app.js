@@ -136,7 +136,7 @@ function render() {
   $('#pMeta').textContent = [P.level === 'state' ? 'State / Nationals' : 'Regional'].concat(P.tags).join(' · ');
   $('#pGiv').innerHTML = givHTML();
   $('#pEq').innerHTML = P.type === 'crypta' ? eqHTML() : '';
-  $('#grid').innerHTML = P.words.map(w => `<div class="w">${w.map(c => c.p ? `<div class="cell p"><span class="ct">${esc(c.p)}</span><span class="pp">${esc(c.p)}</span></div>` : cellHTML(c)).join('')}</div>`).join('');
+  $('#grid').innerHTML = P.words.map(w => `<div class="w">${w.map(c => c.p ? `<div class="cell p"><span class="ct">&nbsp;</span><span class="pp ${/['"‘’“”`]/.test(c.p) ? 'hi' : /[,.;_]/.test(c.p) ? 'lo' : 'mid'}">${esc(c.p)}</span></div>` : cellHTML(c)).join('')}</div>`).join('');
   let x = '';
   if (P.mode === 'fm') x = `<div class="live"><small>Your decode so far</small><span id="fmOut">?</span></div>`;
   if (P.type === 'columnar') x = `<div class="live"><small>Ciphertext</small>${esc(P.cipher.match(/.{1,5}/g).join(' '))}</div>`;
@@ -362,7 +362,21 @@ $('#optAuto').onchange = e => {
 new ResizeObserver(() => { const t = $('#tool'); document.body.style.setProperty('--dock', (t.style.display === 'none' ? 0 : t.offsetHeight + 8) + 'px'); }).observe($('#tool'));
 function setDock(o) { const t = $('#tool'); t.classList.toggle('open', o); document.body.classList.toggle('dopen', o && !$('#v-practice').hidden); $('#dbar').setAttribute('aria-expanded', o); $('#dArrow').textContent = o ? 'Hide ▼' : 'Show ▲'; }
 setDock(ST.dock != null ? ST.dock : innerWidth > 1000);
-$('#dbar').onclick = () => { const t = $('#tool'), o = !t.classList.contains('open'); ST.dock = o; store.set('cbp.v3', ST); t.classList.toggle('open', o); document.body.classList.toggle('dopen', o); $('#dbar').setAttribute('aria-expanded', o); $('#dArrow').textContent = o ? 'Hide ▼' : 'Show ▲'; };
+function applyDockH() { const b = $('#tbody'); if (ST.dockH) { b.style.height = ST.dockH + 'px'; b.style.maxHeight = 'none'; } }
+applyDockH();
+(() => {
+  const bar = $('#dbar'); let y0 = 0, h0 = 0, drag = false, down = false;
+  bar.addEventListener('pointerdown', e => { down = true; drag = false; y0 = e.clientY; const b = $('#tbody'); h0 = $('#tool').classList.contains('open') ? b.offsetHeight : 0; bar.setPointerCapture(e.pointerId); });
+  bar.addEventListener('pointermove', e => {
+    if (!down) return; const dy = y0 - e.clientY;
+    if (!drag && Math.abs(dy) < 6) return;
+    drag = true; if (!$('#tool').classList.contains('open')) { setDock(true); ST.dock = true; }
+    ST.dockH = Math.max(80, Math.min(innerHeight - 120, h0 + dy)); applyDockH();
+  });
+  bar.addEventListener('pointerup', () => { if (!down) return; down = false; if (drag) { store.set('cbp.v3', ST); return; } const o = !$('#tool').classList.contains('open'); ST.dock = o; setDock(o); store.set('cbp.v3', ST); });
+  bar.addEventListener('pointercancel', () => { down = false; });
+  bar.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); const o = !$('#tool').classList.contains('open'); ST.dock = o; setDock(o); store.set('cbp.v3', ST); } });
+})();
 
 /* ---------------- Check, hint, reset, solve ---------------- */
 function setMsg(t, cls) { const m = $('#msg'); m.textContent = t; m.className = 'msg' + (cls ? ' ' + cls : ''); }
