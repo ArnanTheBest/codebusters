@@ -158,8 +158,10 @@ input.txt:focus{outline:none;border-color:var(--gold)}
 
 <style>
 .tool{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;flex-direction:column;border-top:1px solid var(--line);background:var(--panel);box-shadow:0 -8px 24px rgba(0,0,0,.5)}
-.dbar{display:flex;align-items:center;justify-content:space-between;gap:10px;border:0;border-top:3px solid var(--line);background:var(--panel2);min-height:46px;padding:0 max(3vw,14px);font-weight:700;width:100%;text-align:left;cursor:ns-resize;touch-action:none;user-select:none;position:relative}
-.dbar::before{content:"";position:absolute;left:50%;top:6px;width:44px;height:4px;margin-left:-22px;background:#4a4e5a}
+.dbar{display:flex;align-items:center;justify-content:space-between;gap:10px;border:0;background:var(--panel2);min-height:40px;padding:0 max(3vw,14px);font-weight:700;width:100%;text-align:left;cursor:ns-resize;touch-action:none;user-select:none;-webkit-user-select:none}
+.dgrip{height:18px;cursor:ns-resize;touch-action:none;user-select:none;-webkit-user-select:none;display:flex;align-items:center;justify-content:center;background:var(--panel2);border-top:1px solid var(--line)}
+.dgrip i{display:block;width:56px;height:5px;background:#6a6f7c}
+.dgrip:hover i,.dgrip:focus-visible i{background:var(--gold)}
 .dbar span{color:var(--gold)}
 .tbody{max-height:40vh;display:none;overflow:auto;padding:4px max(3vw,14px) 14px}
 .tool.open .tbody{display:flex;flex-wrap:wrap;align-items:flex-start;gap:0 36px;align-content:flex-start}
@@ -193,6 +195,7 @@ body{padding-bottom:var(--dock,50px)}
 @media(max-width:1000px){.tbody{height:46vh;max-height:none}.tool.open .tbody{display:block}}
 </style>
     <aside class="tool" id="tool" aria-label="Workspace">
+      <div class="dgrip" id="dgrip" role="separator" aria-orientation="horizontal" tabindex="0" aria-label="Drag to resize the workspace (or use arrow keys)" title="Drag to resize"><i></i></div>
       <button class="dbar" id="dbar" aria-expanded="false"><span id="dTitle">Workspace</span><b id="dArrow">Show ▲</b></button>
       <div class="tbody" id="tbody"></div>
     </aside>
@@ -233,10 +236,10 @@ table.pt{border-collapse:collapse;width:100%;margin:8px 0;font-size:15px}
 </section>
 </main>
 
-<script src="data.js"></script>
-<script src="cipher.js"></script>
-<script src="manual.js"></script>
-<script src="app.js"></script>
+<script src="data.js?v=5"></script>
+<script src="cipher.js?v=5"></script>
+<script src="manual.js?v=5"></script>
+<script src="app.js?v=5"></script>
 <script>
 if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
   addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });

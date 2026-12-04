@@ -1,5 +1,5 @@
 /* Codebusters Practice — offline support. Change VERSION whenever you update the files. */
-const VERSION = 'cbp-v4';
+const VERSION = 'cbp-v5';
 const RUNTIME = 'cbp-runtime';
 const CORE = ['./', 'index.html', 'data.js', 'cipher.js', 'manual.js', 'app.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-180.png', 'icon-maskable-512.png'];
 
@@ -13,11 +13,10 @@ self.addEventListener('fetch', e => {
   const req = e.request; if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin === self.location.origin) {
-    // Use the saved copy right away (works offline) and refresh it in the background.
+    // Network first so updates show up right away; fall back to the saved copy when offline.
     e.respondWith(caches.open(VERSION).then(async c => {
-      const hit = await c.match(req, { ignoreSearch: true }) || (req.mode === 'navigate' ? await c.match('index.html') : null);
-      const net = fetch(req).then(r => { if (r.ok) c.put(req, r.clone()); return r; }).catch(() => hit || Response.error());
-      return hit || net;
+      try { const r = await fetch(req, { cache: 'no-cache' }); if (r.ok) c.put(req, r.clone()); return r; }
+      catch (err) { return (await c.match(req, { ignoreSearch: true })) || (req.mode === 'navigate' ? await c.match('index.html') : Response.error()); }
     }));
     return;
   }

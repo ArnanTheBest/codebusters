@@ -365,17 +365,32 @@ setDock(ST.dock != null ? ST.dock : innerWidth > 1000);
 function applyDockH() { const b = $('#tbody'); if (ST.dockH) { b.style.height = ST.dockH + 'px'; b.style.maxHeight = 'none'; } }
 applyDockH();
 (() => {
-  const bar = $('#dbar'); let y0 = 0, h0 = 0, drag = false, down = false;
-  bar.addEventListener('pointerdown', e => { down = true; drag = false; y0 = e.clientY; const b = $('#tbody'); h0 = $('#tool').classList.contains('open') ? b.offsetHeight : 0; bar.setPointerCapture(e.pointerId); });
-  bar.addEventListener('pointermove', e => {
-    if (!down) return; const dy = y0 - e.clientY;
-    if (!drag && Math.abs(dy) < 6) return;
-    drag = true; if (!$('#tool').classList.contains('open')) { setDock(true); ST.dock = true; }
-    ST.dockH = Math.max(80, Math.min(innerHeight - 120, h0 + dy)); applyDockH();
+  let y0 = 0, h0 = 0, drag = false, down = false, src = null;
+  const isOpen = () => $('#tool').classList.contains('open');
+  const toggle = () => { const o = !isOpen(); ST.dock = o; setDock(o); store.set('cbp.v3', ST); };
+  const start = (y, el) => { down = true; drag = false; y0 = y; src = el; h0 = isOpen() ? $('#tbody').offsetHeight : 0; };
+  const move = (y, e) => {
+    if (!down) return; const dy = y0 - y;
+    if (!drag && Math.abs(dy) < 5) return;
+    drag = true; if (e && e.cancelable) e.preventDefault();
+    if (!isOpen()) { setDock(true); ST.dock = true; }
+    ST.dockH = Math.round(Math.max(80, Math.min(innerHeight - 140, h0 + dy))); applyDockH();
+  };
+  const end = () => { if (!down) return; down = false; if (drag) { store.set('cbp.v3', ST); setTimeout(() => { drag = false; }, 0); return; } if (src === $('#dgrip')) return; toggle(); };
+  for (const el of [$('#dgrip'), $('#dbar')]) {
+    el.addEventListener('mousedown', e => { if (e.button !== 0) return; e.preventDefault(); start(e.clientY, el); });
+    el.addEventListener('touchstart', e => { start(e.touches[0].clientY, el); }, { passive: true });
+  }
+  addEventListener('mousemove', e => move(e.clientY, e));
+  addEventListener('mouseup', end);
+  addEventListener('touchmove', e => { if (down) move(e.touches[0].clientY, e); }, { passive: false });
+  addEventListener('touchend', end); addEventListener('touchcancel', () => { down = false; });
+  $('#dbar').addEventListener('click', e => { e.preventDefault(); if (e.detail === 0) toggle(); });
+  $('#dgrip').addEventListener('keydown', e => {
+    if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return; e.preventDefault();
+    if (!isOpen()) { setDock(true); ST.dock = true; }
+    ST.dockH = Math.max(80, Math.min(innerHeight - 140, $('#tbody').offsetHeight + (e.key === 'ArrowUp' ? 30 : -30))); applyDockH(); store.set('cbp.v3', ST);
   });
-  bar.addEventListener('pointerup', () => { if (!down) return; down = false; if (drag) { store.set('cbp.v3', ST); return; } const o = !$('#tool').classList.contains('open'); ST.dock = o; setDock(o); store.set('cbp.v3', ST); });
-  bar.addEventListener('pointercancel', () => { down = false; });
-  bar.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); const o = !$('#tool').classList.contains('open'); ST.dock = o; setDock(o); store.set('cbp.v3', ST); } });
 })();
 
 /* ---------------- Check, hint, reset, solve ---------------- */
