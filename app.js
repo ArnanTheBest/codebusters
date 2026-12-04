@@ -114,7 +114,8 @@ function openType(type) {
 function fillSel() { $('#cipherSel').innerHTML = typesFor(ST.div).map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join(''); }
 const isSubAlpha = t => ['aristo', 'patri', 'xeno', 'timed', 'atbash', 'caesar'].includes(t);
 const HIDE_INFO = ['Answer', 'Clock', 'Note'];
-const useAuto = () => !P || !isSubAlpha(P.type) || ST.opts.autofill !== false;
+const autoType = t => isSubAlpha(t) || t === 'homo';
+const useAuto = () => !P || !autoType(P.type) || ST.opts.autofill !== false;
 const subCells = () => P.mode === 'sub' && !useAuto();
 function cellHTML(c) {
   const cls = ['cell']; const keyed = (P.mode === 'sub' && useAuto()) || P.mode === 'fm';
@@ -130,7 +131,7 @@ function render() {
   fillSel(); $('#cipherSel').value = ST.cur;
   $$('#lvlSeg button').forEach(x => x.setAttribute('aria-pressed', x.dataset.l === ST.opts.level));
   $('#optDiff').value = ST.opts.diff || 'hard'; $('#optLen').value = ST.opts.len; $('#optAlpha').value = ST.opts.alpha;
-  $('#autoWrap').style.display = isSubAlpha(ST.cur) || ST.cur === 'mix' ? '' : 'none'; $('#optAuto').checked = ST.opts.autofill !== false;
+  $('#autoWrap').style.display = autoType(ST.cur) || ST.cur === 'mix' ? '' : 'none'; $('#optAuto').checked = ST.opts.autofill !== false;
   $('#alphaWrap').style.display = ['aristo', 'patri', 'xeno', 'mix'].includes(ST.cur) ? '' : 'none';
   $('#pName').textContent = P.name;
   $('#pMeta').textContent = [P.level === 'state' ? 'State / Nationals' : 'Regional', { standard: 'Standard', hard: 'Hard', expert: 'Expert' }[P.diff || 'standard']].concat(P.tags).join(' · ');
@@ -149,8 +150,9 @@ function render() {
   restore(); afterChange(); renderDone(); tick(); setMsg('');
 }
 function eqHTML() {
-  const w = Math.max(...P.lines.map(l => l.length)), pad = s => '&nbsp;'.repeat(w - s.length) + esc(s);
-  return `<div class="eq"><div>&nbsp;&nbsp;${pad(P.lines[0])}</div><div class="u">${P.op}&nbsp;${pad(P.lines[1])}</div><div>&nbsp;&nbsp;${pad(P.lines[2])}</div></div>`;
+  const w = Math.max(...P.lines.map(l => l.length));
+  const row = (word, op, cls) => `<div class="eqrow ${cls || ''}"><span class="eqop">${op || ''}</span>${'<span class="eqsp"></span>'.repeat(w - word.length)}${[...word].map(l => `<div class="cell"><span class="ct">${l}</span><input data-s="d${l}" data-dg="1" maxlength="1" inputmode="numeric" autocomplete="off" aria-label="Digit for ${l}"></div>`).join('')}</div>`;
+  return `<div class="eqg">${row(P.lines[0])}${row(P.lines[1], P.op)}${row(P.lines[2], '', 'sum')}</div><p class="note" style="margin:6px 16px 0;color:var(--mute);font-size:14px">Type a digit under any letter; every copy of that letter fills in. Then decode the numbers below.</p>`;
 }
 function restore() {
   U.ij = U.ij || {};
@@ -212,7 +214,7 @@ function renderTool() {
   else if (t === 'homo') {
     title = 'Band table';
     const cnt = {}; for (const c of P.cells) cnt[c.k] = (cnt[c.k] || 0) + 1;
-    h += `<div class="tsec"><h3>Band table</h3><p>Each row is one band of 25 numbers in alphabet order (I/J together). Type a start letter to fill a band, or fill numbers one at a time.</p><div class="scroll"><table class="ft">${[0, 1, 2, 3].map(b => `<tr><td class="lab">Start ${inp(`data-band="${b}" data-s="band${b}" maxlength="1" aria-label="Band ${b + 1} start letter"`)}</td>${[...Array(25).keys()].map(j => { const n = fmt(25 * b + 1 + j); return `<th style="font-size:12px">${n}<br><span style="font-weight:400;color:var(--mute)">${cnt[n] || '·'}</span></th>`; }).join('')}</tr><tr><td class="lab">${fmt(25 * b + 1)}–${fmt(25 * b + 25)}</td>${[...Array(25).keys()].map(j => `<td>${inp(`data-k="${fmt(25 * b + 1 + j)}" maxlength="1" aria-label="Number ${fmt(25 * b + 1 + j)}"`)}</td>`).join('')}</tr>`).join('')}</table></div></div>`;
+    h += `<div class="tsec"><h3>Band table</h3><p>Each row is one band of 25 numbers in alphabet order (I/J together). Type a start letter to fill a band, or fill numbers one at a time.${subCells() ? ' Auto-fill is off, so this table is just for notes.' : ' Typing here fills the puzzle too.'}</p><div class="scroll"><table class="ft">${[0, 1, 2, 3].map(b => `<tr><td class="lab">Start ${inp(`data-band="${b}" data-s="band${b}" maxlength="1" aria-label="Band ${b + 1} start letter"`)}</td>${[...Array(25).keys()].map(j => { const n = fmt(25 * b + 1 + j); return `<th style="font-size:12px">${n}<br><span style="font-weight:400;color:var(--mute)">${cnt[n] || '·'}</span></th>`; }).join('')}</tr><tr><td class="lab">${fmt(25 * b + 1)}–${fmt(25 * b + 25)}</td>${[...Array(25).keys()].map(j => `<td>${inp(`data-k="${fmt(25 * b + 1 + j)}" maxlength="1" aria-label="Number ${fmt(25 * b + 1 + j)}"`)}</td>`).join('')}</tr>`).join('')}</table></div></div>`;
   } else if (t === 'bacon') {
     title = 'A/B sorter & table';
     h += `<div class="tsec"><h3>A / B sorter</h3><p>Tap a symbol to mark it A or B. The pattern shows above each box.</p><div class="symrow">${P.syms.map((s, i) => `<button class="sym" data-si="${i}"><span>${esc(s)}</span><b>?</b></button>`).join('')}</div></div>` +
@@ -289,6 +291,7 @@ function afterChange() {
     for (const el of $$('[data-dl]')) el.textContent = inv[el.dataset.dl] || '';
     const cnt = {}; for (const l of P.letters) { const v = P.given[l] !== undefined ? String(P.given[l]) : U.s['d' + l]; if (v) cnt[v] = (cnt[v] || 0) + 1; }
     for (const el of $$('[data-dg]')) el.classList.toggle('dup', !!el.value && cnt[el.value] > 1);
+    for (const el of $$('.eqg [data-dg]')) el.parentElement.classList.toggle('hl', ST.set.hl && document.activeElement && document.activeElement.dataset && document.activeElement.dataset.s === el.dataset.s && document.activeElement !== el);
   }
 }
 function gridInputs() { return $$('#grid input'); }
@@ -312,14 +315,16 @@ document.addEventListener('input', e => {
     else if (el.dataset.s === 'kw' || el.dataset.s === 'pk') v = CB.lettersOf(CB.norm(v), CB.AZ);
     else if (el.dataset.s !== 'notes') v = clean(v);
     if (el.value !== v) el.value = v; U.s[el.dataset.s] = v;
-    if (v && el.closest('.sq') ) { const l = $$('.sq input'), i = l.indexOf(el); if (l[i + 1]) l[i + 1].focus(); }
+    if (el.dataset.dg) for (const x of $$(`[data-s="${CSS.escape(el.dataset.s)}"]`)) if (x !== el) x.value = v;
+    if (v && el.closest('.sq')) { const l = $$('.sq input'), i = l.indexOf(el); if (l[i + 1]) l[i + 1].focus(); }
+    if (v && ST.set.advance && el.closest('.eqg')) { const l = $$('.eqg input'), i = l.indexOf(el); const nx = l.slice(i + 1).find(x => !x.value); if (nx) nx.focus(); }
     afterChange(); persistSoon(); return;
   }
   if (el.dataset.k === undefined && el.dataset.i === undefined) return;
   const fm = P.mode === 'fm';
   const v = clean(el.value, fm); el.value = v; el.classList.remove('rv');
   if (el.dataset.k !== undefined && (P.mode === 'sub' || fm)) {
-    if (P.ijTok && (v === 'I' || v === 'J')) { setKey(el.dataset.k, 'I', el); if (el.closest('#grid')) { U.ij[el.dataset.i] = v; el.value = v; } else { el.value = 'I/J'; el.classList.add('ijv'); } }
+    if (P.ijTok && (v === 'I' || v === 'J') && el.dataset.k !== undefined) { setKey(el.dataset.k, 'I', el); if (el.closest('#grid')) { U.ij[el.dataset.i] = v; el.value = v; } else { el.value = 'I/J'; el.classList.add('ijv'); } }
     else setKey(el.dataset.k, v, el);
   } else U.vals[+el.dataset.i] = v;
   if (ST.set.advance && v && (!fm || v.length === 3) && el.closest('#grid')) focusNext(el);
@@ -339,6 +344,7 @@ document.addEventListener('focusin', e => {
   const el = e.target; if (!P || el.tagName !== 'INPUT') return;
   if (el.closest('#grid')) lastFocus = el;
   for (const c of $$('.cell.hl')) c.classList.remove('hl');
+  if (ST.set.hl && el.dataset.dg && el.closest('.eqg')) for (const x of $$(`.eqg input[data-s="${CSS.escape(el.dataset.s)}"]`)) if (x !== el) x.parentElement.classList.add('hl');
   if (ST.set.hl && el.dataset.h !== undefined && el.closest('#grid')) for (const x of $$(`#grid input[data-h="${CSS.escape(el.dataset.h)}"]`)) x.parentElement.classList.add('hl');
   if (el.select && el.maxLength && el.maxLength <= 3) el.select();
 });
@@ -371,7 +377,7 @@ $('#optAlpha').onchange = e => { ST.opts.alpha = e.target.value; fresh(ST.cur); 
 document.addEventListener('change', e => { if (e.target.id === 'pkShow') { ST.opts.portaKey = e.target.checked; afterChange(); persist(); } });
 $('#optAuto').onchange = e => {
   const on = e.target.checked;
-  if (P && isSubAlpha(P.type) && P.mode === 'sub') {
+  if (P && autoType(P.type) && P.mode === 'sub') {
     if (on) { for (const c of P.cells) { const v = U.vals[c.i]; if (v && !U.map[c.k]) U.map[c.k] = v; } }
     else { for (const c of P.cells) U.vals[c.i] = U.map[c.k] || ''; }
   }
