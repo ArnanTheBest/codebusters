@@ -190,11 +190,27 @@ ${ex('Band 01–25 starts at B: 01=B 02=C 03=D …\nBand 26–50 starts at L: 26
 <h3>How to solve it, step by step</h3>
 <ol><li>Sort the numbers into the four bands.</li><li>Inside one band, the gap between two numbers equals the gap between their letters.</li><li>The crib tells you some letters. Each one fixes its band's start letter: count back from the letter by its place in the band.</li><li>Type the start letter into the band table and the whole band fills in.</li></ol>
 <h3>Shortcuts</h3><ul><li>The vowels sit at fixed gaps in the 25-letter alphabet: A=0, E=4, I=8, O=13, U=19. Numbers in one band with the same gaps are often vowels.</li><li>E is common in every band, so each band's most common number is a good guess for E.</li><li>The four start letters spell a real word. Knowing two letters often gives you the other two.</li></ul>`],
+['atbash', 'Atbash (Div B)', () => `
+<p><b>In one sentence:</b> the alphabet is flipped, so A becomes Z, B becomes Y, C becomes X, and so on.</p>
+<h3>How it's made</h3>
+${ex(row('Plain', AZ) + '\n' + row('Cipher', [...AZ].reverse().join('')))}
+<p>There's no key. MEET ME AT NOON becomes <span class="mono">${enc('MEET ME AT NOON', Object.fromEntries([...AZ].map((c, i) => [c, AZ[25 - i]])))}</span>. Encoding and decoding are the same step.</p>
+<h3>How to solve it</h3>
+<ol><li>Write A–M on one line and Z–N under it. Every letter pairs with the one above or below it.</li><li>Swap each cipher letter for its partner.</li></ol>
+<h3>Shortcuts</h3><ul><li>Each pair adds up to 25 if you number A=0 … Z=25 (H=7 pairs with S=18).</li><li>Memorize a few pairs: A–Z, E–V, T–G, O–L, H–S, N–M. Those cover most of any message.</li><li>Spot it fast: lots of Z, X, V, G and R in the ciphertext usually means Atbash.</li></ul>`],
+['caesar', 'Caesar (Div B)', () => `
+<p><b>In one sentence:</b> every letter is moved the same number of places down the alphabet.</p>
+<h3>How it's made</h3>
+<p>Pick a shift, like 3. A becomes D, B becomes E, … X wraps around to A.</p>
+${ex(row('Plain', AZ) + '\n' + row('Cipher', rot(AZ, 3)))}
+<h3>How to solve it</h3>
+<ol><li>Guess one letter: the most common cipher letter is probably E, or a one-letter word is A or I.</li><li>Count how far it moved. If cipher H stands for E, the shift is 3.</li><li>Move every letter back by that amount.</li></ol>
+<h3>Shortcuts</h3><ul><li>One correct letter gives you the whole message, because every letter moves the same amount.</li><li>Check a three-letter word: if it should be THE, all three letters must give the same shift.</li><li>A shift of 13 (ROT13) is its own reverse.</li><li>Not sure? Write out a few shifts of the first word until one makes sense.</li></ul>`],
 ];
 window.renderManual = function () {
   if (built) return; built = true;
   document.getElementById('mnav').innerHTML = SECTIONS.map(([id, name]) => `<a href="#m-${id}" data-mjump="${id}">${name}</a>`).join('');
-  document.getElementById('mbody').innerHTML = `<h2>Manual</h2><p class="lead">Every Division C cipher, explained from scratch: how it's made, how to break it step by step, and shortcuts for the clock.</p>` +
+  document.getElementById('mbody').innerHTML = `<h2>Manual</h2><p class="lead">Every Codebusters cipher, explained from scratch: how it's made, how to break it step by step, and shortcuts for the clock.</p><div class="msec" style="padding-top:0;border:0"><h3 style="margin-top:0">Division B vs. Division C</h3><ul><li>Division B adds <b>Atbash</b> and <b>Caesar</b> at Regionals.</li><li>Division B Aristocrats use only Random or K1 alphabets, and there's no keyword question.</li><li>Division B gets fewer Xenocrypts (0–1 at Regionals, 1–2 at State) than Division C (0–2 at Regionals, 2–3 at State).</li><li>Everything else (Patristocrat, Baconian, Fractionated Morse, Cryptarithm, Porta, Columnar, Nihilist, Checkerboard, Homophonic) works the same way, so the guides below cover both.</li></ul></div>` +
     SECTIONS.map(([id, name, f]) => `<section class="msec" id="m-${id}"><h2>${name}</h2>${f()}<button class="btn" data-go="${id}">Practice ${name}</button></section>`).join('') +
     `<p class="note" style="margin-top:20px">Sources: keyword recovery adapted from <a href="https://websites.nku.edu/~christensen/section%204%20keyword%20ciphers.pdf">Christensen, Keyword Ciphers (NKU)</a>; solving tips drawn from the <a href="https://cryptograms.puzzlebaron.com/tutorial.php">Puzzle Baron cryptogram tutorial</a>. Cipher rules follow the 2026–27 Science Olympiad Codebusters rules.</p><p class="note" id="bankNote"></p>`;
   document.getElementById('mnav').addEventListener('click', e => { const a = e.target.closest('[data-mjump]'); if (!a) return; e.preventDefault(); document.getElementById('m-' + a.dataset.mjump).scrollIntoView({ behavior: 'smooth' }); });

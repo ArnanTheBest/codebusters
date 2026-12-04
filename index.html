@@ -70,11 +70,12 @@ button{cursor:pointer}
 .ctrl label{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:15px}
 .layout{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:20px;align-items:start;padding-bottom:40px}
 @media(max-width:1000px){.layout{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.ctrl{gap:8px}#cipherSel{flex:1 1 100%}.ctrl label{font-size:14px}.ctrl select{min-height:40px}.seg button{padding:0 10px}}
+@media(max-width:600px){.ctrl{gap:8px}#cipherSel{flex:1 1 100%;order:-1}.ctrl label{font-size:14px}.ctrl select{min-height:40px}.seg button{padding:0 10px}}
 </style>
 <main>
 <section class="view wrap" id="v-practice">
   <div class="ctrl">
+    <div class="seg" id="divSeg"><button data-div="C" aria-pressed="true">Div C</button><button data-div="B" aria-pressed="false">Div B</button></div>
     <select id="cipherSel" aria-label="Cipher"></select>
     <div class="seg" id="lvlSeg"><button data-l="regional" aria-pressed="true">Regional</button><button data-l="state" aria-pressed="false">State</button></div>
     <label>Length <select id="optLen"><option value="any">Any</option><option value="short">Short</option><option value="medium">Medium</option><option value="long">Long</option></select></label>
@@ -140,7 +141,6 @@ input.txt:focus{outline:none;border-color:var(--gold)}
   <div class="layout">
     <article class="sheet" id="sheet">
       <div class="ph"><div><h2 id="pName">Loading…</h2><div class="meta" id="pMeta"></div></div><div class="clock"><span id="clock">0:00</span><small id="clockNote"></small></div></div>
-      <p class="intro" id="pIntro"></p>
       <div class="giv" id="pGiv"></div>
       <div id="pEq"></div>
       <div class="grid" id="grid"></div>

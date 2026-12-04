@@ -5,7 +5,8 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&a
 const mmss = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
 const fmt = n => n === 100 ? '00' : String(n).padStart(2, '0');
 const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } } };
-const TYPES = CB.TYPES.concat([{ id: 'mix', name: 'Surprise me' }]);
+const ALLTYPES = CB.TYPES.concat([{ id: 'mix', name: 'Surprise me' }]);
+const typesFor = div => ALLTYPES.filter(t => !t.div || t.div === div);
 
 /* ---------------- Quote bank (built in + public npm quote packages) ---------------- */
 window.CB_CORE = CB.prep(window.CB_CORE_EN, false);
@@ -77,51 +78,59 @@ function bankNote() {
 }
 
 /* ---------------- Saved state ---------------- */
-const ST = Object.assign({ combo: 0, best: 0, cur: 'aristo', opts: { level: 'regional', len: 'any', alpha: 'any' }, pz: {} }, store.get('cbp.v2') || {});
+const ST = Object.assign({ combo: 0, best: 0, cur: 'aristo', div: 'C', opts: { level: 'regional', len: 'any', alpha: 'any' }, pz: {} }, store.get('cbp.v3') || (() => {
+  const old = store.get('cbp.v2'); if (!old) return {}; const pz = {}; for (const k in old.pz || {}) pz['C:' + k] = old.pz[k]; return Object.assign(old, { pz, div: 'C' });
+})());
+const pzKey = (t = ST.cur) => ST.div + ':' + t;
 let P = null, U = null, R = null, CT = null, lastFocus = null, saveT = 0;
 const emptyU = () => ({ map: {}, vals: [], ab: {}, s: {} });
 const elapsed = () => R ? Math.floor((R.done ? R.el : R.el + (Date.now() - R.tS)) / 1000) : 0;
 function persist() {
-  if (P) ST.pz[ST.cur] = { P, U, R: Object.assign({}, R, { el: R.done ? R.el : R.el + (Date.now() - R.tS), tS: 0 }), CT };
-  store.set('cbp.v2', ST);
+  if (P) ST.pz[pzKey()] = { P, U, R: Object.assign({}, R, { el: R.done ? R.el : R.el + (Date.now() - R.tS), tS: 0 }), CT };
+  store.set('cbp.v3', ST);
 }
 function persistSoon() { clearTimeout(saveT); saveT = setTimeout(persist, 400); }
 addEventListener('pagehide', persist);
 document.addEventListener('visibilitychange', () => { if (document.hidden) persist(); });
 function fresh(type) {
   const seed = (Math.random() * 4294967296) >>> 0;
-  P = CB.generate(type, seed, Object.assign({}, ST.opts));
+  const o = Object.assign({}, ST.opts, { div: ST.div });
+  if (ST.div === 'B' && !['any', 'random', 'K1'].includes(o.alpha)) o.alpha = 'any';
+  P = CB.generate(type, seed, o);
   U = emptyU(); R = { el: 0, tS: Date.now(), done: false, hints: 0, solved: false, revealed: false, rc: false }; CT = null;
 }
 function openType(type) {
   if (P) persist();
-  ST.cur = type; const e = ST.pz[type];
+  ST.cur = type; const e = ST.pz[pzKey(type)];
   if (e && e.P) { P = e.P; U = Object.assign(emptyU(), e.U); R = e.R; R.tS = Date.now(); CT = e.CT || null; }
   else fresh(type);
   render(); persist();
 }
 
 /* ---------------- Rendering ---------------- */
-$('#cipherSel').innerHTML = TYPES.map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join('');
-const isSubAlpha = t => ['aristo', 'patri', 'xeno', 'timed'].includes(t);
+function fillSel() { $('#cipherSel').innerHTML = typesFor(ST.div).map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join(''); }
+const isSubAlpha = t => ['aristo', 'patri', 'xeno', 'timed', 'atbash', 'caesar'].includes(t);
+const HIDE_INFO = ['Answer', 'Clock', 'Note'];
 function cellHTML(c) {
   const cls = ['cell']; const keyed = P.mode === 'sub' || P.mode === 'fm';
   if (P.type === 'bacon') cls.push('bac'); else if (P.mode === 'fm') cls.push('fm'); else if (c.c === '') cls.push('blank'); else if (c.c.length === 3) cls.push('n3'); else if (c.c.length === 2) cls.push('n2');
   return `<div class="${cls.join(' ')}"><span class="ct">${esc(c.c) || '&nbsp;'}</span>${P.type === 'bacon' ? `<span class="ab" data-ab="${c.i}"></span>` : ''}<input data-i="${c.i}"${keyed ? ` data-k="${esc(c.k)}"` : ''} maxlength="${P.mode === 'fm' ? 3 : 1}" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="${c.c ? 'Under ' + esc(c.c) : 'Letter ' + (c.i + 1)}"></div>`;
 }
 function givHTML() {
-  let h = P.info.map(([k, v]) => `<div><b>${esc(k)}</b>${esc(v)}</div>`).join('');
+  let h = P.info.filter(([k]) => !HIDE_INFO.includes(k)).map(([k, v]) => `<div><b>${esc(k)}</b>${esc(v)}</div>`).join('');
   if (P.type === 'checker' && P.level !== 'state') h += `<div><b>Row / column words</b>${R.rc ? esc(P.rowW) + ' / ' + esc(P.colW) : '<button data-act="rc">Reveal (ends combo)</button>'}</div>`;
   return h;
 }
 function render() {
-  $('#cipherSel').value = ST.cur;
+  fillSel(); $('#cipherSel').value = ST.cur;
+  $$('#divSeg button').forEach(x => x.setAttribute('aria-pressed', x.dataset.div === ST.div));
+  for (const op of $$('#optAlpha option')) op.hidden = ST.div === 'B' && (op.value === 'K2' || op.value === 'K3');
+  if (ST.div === 'B' && (ST.opts.alpha === 'K2' || ST.opts.alpha === 'K3')) ST.opts.alpha = 'any';
   $$('#lvlSeg button').forEach(x => x.setAttribute('aria-pressed', x.dataset.l === ST.opts.level));
   $('#optLen').value = ST.opts.len; $('#optAlpha').value = ST.opts.alpha;
   $('#alphaWrap').style.display = ['aristo', 'patri', 'xeno', 'mix'].includes(ST.cur) ? '' : 'none';
   $('#pName').textContent = P.name;
   $('#pMeta').textContent = [P.level === 'state' ? 'State / Nationals' : 'Regional'].concat(P.tags).join(' · ');
-  $('#pIntro').textContent = P.intro;
   $('#pGiv').innerHTML = givHTML();
   $('#pEq').innerHTML = P.type === 'crypta' ? eqHTML() : '';
   $('#grid').innerHTML = P.words.map(w => `<div class="w">${w.map(c => c.p ? `<div class="cell p"><span class="ct">${esc(c.p)}</span></div>` : cellHTML(c)).join('')}</div>`).join('');
@@ -149,7 +158,7 @@ function renderDone() {
   const dis = R.done; ['bCheck', 'bHint', 'bSolve'].forEach(id => $('#' + id).disabled = dis);
   if (!R.done) { $('#solved').innerHTML = ''; return; }
   const q = P.quote ? `<p>“${esc(P.quote.t)}”</p><p class="by">— ${esc(P.quote.a)}</p>` : '';
-  const kw = P.kw ? `<p>Keyword: <b class="mono">${esc(P.kw)}</b></p>` : P.keyword ? `<p>Keyword: <b class="mono">${esc(P.keyword)}</b></p>` : P.type === 'homo' ? `<p>Keyword: <b class="mono">${esc(P.hkw)}</b></p>` : P.type === 'nihilist' ? `<p>Keys: <b class="mono">${esc(P.polyKW)} / ${esc(P.key)}</b></p>` : P.type === 'checker' ? `<p>Keys: <b class="mono">${esc(P.polyKW)} · ${esc(P.rowW)} / ${esc(P.colW)}</b></p>` : '';
+  const kw = P.kw ? `<p>Keyword: <b class="mono">${esc(P.kw)}</b></p>` : P.keyword ? `<p>Keyword: <b class="mono">${esc(P.keyword)}</b></p>` : P.type === 'caesar' ? `<p>Shift: <b class="mono">${P.shift}</b> (A → ${CB.AZ[P.shift]})</p>` : P.type === 'homo' ? `<p>Keyword: <b class="mono">${esc(P.hkw)}</b></p>` : P.type === 'nihilist' ? `<p>Keys: <b class="mono">${esc(P.polyKW)} / ${esc(P.key)}</b></p>` : P.type === 'checker' ? `<p>Keys: <b class="mono">${esc(P.polyKW)} · ${esc(P.rowW)} / ${esc(P.colW)}</b></p>` : '';
   const t = Math.floor(R.el / 1000);
   $('#solved').innerHTML = `<div class="solved"><h3>${R.solved ? 'Solved in ' + mmss(t) + (P.type === 'timed' ? ' · timing bonus ' + Math.max(0, 2 * (600 - t)) : '') : 'Solution shown'}</h3>${R.solved ? `<p class="by">Combo ${ST.combo}${ST.best > 1 ? ' · best ' + ST.best : ''}</p>` : ''}${q}${kw}</div>`;
 }
@@ -180,7 +189,8 @@ function squareHTML(kind) {
 }
 function renderTool() {
   const t = P.type; let h = '', title = 'Workspace';
-  if (P.info.length || (t === 'checker' && P.level !== 'state')) h += `<div class="tsec"><h3>Givens</h3><div class="giv" style="margin:0">${givHTML()}</div></div>`;
+  if (P.info.some(([k]) => !HIDE_INFO.includes(k)) || (t === 'checker' && P.level !== 'state')) h += `<div class="tsec"><h3>Givens</h3><div class="giv" style="margin:0">${givHTML()}</div></div>`;
+  if (t === 'atbash') h += `<div class="tsec"><h3>Atbash alphabet</h3><div class="scroll"><table class="ft"><tr><td class="lab">Plain</td>${[...CB.AZ].map(l => `<th>${l}</th>`).join('')}</tr><tr><td class="lab">Cipher</td>${[...CB.AZ].reverse().map(l => `<td>${l}</td>`).join('')}</tr></table></div></div>`;
   if (isSubAlpha(t)) { h += freqHTML(t === 'xeno' ? CB.ES : CB.AZ); title = 'Frequency table'; if (P.kwAnswer) h += stripHTML(t === 'xeno' ? CB.ES : CB.AZ); }
   else if (t === 'frac') {
     title = 'Keypad & tables';
@@ -306,6 +316,7 @@ document.addEventListener('focusin', e => {
 document.addEventListener('click', e => {
   const b = e.target.closest('button,[data-pos],a[data-go]'); if (!b) return;
   if (b.dataset.tab) { showTab(b.dataset.tab); return; }
+  if (b.dataset.div) { if (ST.div === b.dataset.div) return; persist(); P = null; ST.div = b.dataset.div; if (!typesFor(ST.div).some(t => t.id === ST.cur)) ST.cur = 'aristo'; openType(ST.cur); return; }
   if (b.dataset.l) { if (ST.opts.level === b.dataset.l) return; ST.opts.level = b.dataset.l; fresh(ST.cur); render(); persist(); return; }
   if (b.dataset.go) { e.preventDefault(); showTab('practice'); openType(b.dataset.go); window.scrollTo({ top: 0 }); return; }
   if (!P) return;
@@ -388,5 +399,5 @@ function showTab(id) {
   document.body.classList.toggle('dopen', id === 'practice' && $('#tool').classList.contains('open'));
   if (id === 'manual' && window.renderManual) { window.renderManual(); bankNote(); }
 }
-hudCombo(); openType(TYPES.some(t => t.id === ST.cur) ? ST.cur : 'aristo'); loadOnline();
+hudCombo(); openType(typesFor(ST.div).some(t => t.id === ST.cur) ? ST.cur : 'aristo'); loadOnline();
 }
