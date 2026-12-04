@@ -1,5 +1,5 @@
 /* Codebusters Practice — offline support. Change VERSION whenever you update the files. */
-const VERSION = 'cbp-v9';
+const VERSION = 'cbp-v10';
 const RUNTIME = 'cbp-runtime';
 const CORE = ['./', 'index.html', 'data.js', 'cipher.js', 'manual.js', 'app.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-180.png', 'icon-maskable-512.png'];
 

@@ -114,11 +114,11 @@ function openType(type) {
 function fillSel() { $('#cipherSel').innerHTML = typesFor(ST.div).map(t => `<option value="${t.id}">${esc(t.name)}</option>`).join(''); }
 const isSubAlpha = t => ['aristo', 'patri', 'xeno', 'timed', 'atbash', 'caesar'].includes(t);
 const HIDE_INFO = ['Answer', 'Clock', 'Note'];
-const autoType = t => isSubAlpha(t) || t === 'homo';
-const useAuto = () => !P || !autoType(P.type) || ST.opts.autofill !== false;
-const subCells = () => P.mode === 'sub' && !useAuto();
+const autoType = () => true;
+const useAuto = () => !P || ST.opts.autofill !== false;
+const subCells = () => (P.mode === 'sub' || P.mode === 'fm') && !useAuto();
 function cellHTML(c) {
-  const cls = ['cell']; const keyed = (P.mode === 'sub' && useAuto()) || P.mode === 'fm';
+  const cls = ['cell']; const keyed = (P.mode === 'sub' || P.mode === 'fm') && useAuto();
   if (P.type === 'bacon') cls.push('bac'); else if (P.mode === 'fm') cls.push('fm'); else if (c.c === '') cls.push('blank'); else if (c.c.length === 3) cls.push('n3'); else if (c.c.length === 2) cls.push('n2');
   return `<div class="${cls.join(' ')}">${P.type === 'porta' ? `<span class="kk" data-kk="${c.i}"></span>` : ''}<span class="ct">${esc(c.c) || '&nbsp;'}</span>${P.type === 'bacon' ? `<span class="ab" data-ab="${c.i}"></span>` : ''}<input data-i="${c.i}"${keyed ? ` data-k="${esc(c.k)}"` : ''}${c.k ? ` data-h="${esc(c.k)}"` : ''} maxlength="${P.mode === 'fm' ? 3 : 1}" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="${c.c ? 'Under ' + esc(c.c) : 'Letter ' + (c.i + 1)}"></div>`;
 }
@@ -151,8 +151,9 @@ function render() {
 }
 function eqHTML() {
   const w = Math.max(...P.lines.map(l => l.length));
-  const row = (word, op, cls) => `<div class="eqrow ${cls || ''}"><span class="eqop">${op || ''}</span>${'<span class="eqsp"></span>'.repeat(w - word.length)}${[...word].map(l => `<div class="cell"><span class="ct">${l}</span><input data-s="d${l}" data-dg="1" maxlength="1" inputmode="numeric" autocomplete="off" aria-label="Digit for ${l}"></div>`).join('')}</div>`;
-  return `<div class="eqg">${row(P.lines[0])}${row(P.lines[1], P.op)}${row(P.lines[2], '', 'sum')}</div><p class="note" style="margin:6px 16px 0;color:var(--mute);font-size:14px">Type a digit under any letter; every copy of that letter fills in. Then decode the numbers below.</p>`;
+  const auto = useAuto(); let ri = 0;
+  const row = (word, op, cls) => { const r = ri++; return `<div class="eqrow ${cls || ''}"><span class="eqop">${op || ''}</span>${'<span class="eqsp"></span>'.repeat(w - word.length)}${[...word].map((l, ci) => `<div class="cell"><span class="ct">${l}</span><input data-s="${auto ? 'd' + l : 'e' + r + '_' + ci}" data-dg="1" data-el="${l}" maxlength="1" inputmode="numeric" autocomplete="off" aria-label="Digit for ${l}"></div>`).join('')}</div>`; };
+  return `<div class="eqg">${row(P.lines[0])}${row(P.lines[1], P.op)}${row(P.lines[2], '', 'sum')}</div><p class="note" style="margin:6px 16px 0;color:var(--mute);font-size:14px">${auto ? 'Type a digit under any letter; every copy of that letter fills in.' : 'Auto-fill is off: each box is separate.'} Then decode the numbers below.</p>`;
 }
 function restore() {
   U.ij = U.ij || {};
@@ -265,7 +266,7 @@ function setKey(k, v, src) {
   if (P.ijTok && v !== 'I') for (const c of P.cells) if (c.k === k) delete U.ij[c.i];
   for (const x of $$(`input[data-k="${CSS.escape(k)}"]`)) { if (x !== src) x.value = dispVal(x, v); x.classList.remove('rv'); x.classList.toggle('ijv', x.value.length > 1); }
 }
-function fmUser() { const m = P.cells.map(c => { const t = U.map[c.k]; return t && t.length === 3 ? t : '???'; }).join(''); return CB.fmDecode(m); }
+function fmUser() { const m = P.cells.map(c => { const t = subCells() ? U.vals[c.i] : U.map[c.k]; return t && t.length === 3 ? t : '???'; }).join(''); return CB.fmDecode(m); }
 function afterChange() {
   if (!P) return;
   if (P.mode === 'sub' && P.type !== 'homo' && useAuto()) {
@@ -291,7 +292,7 @@ function afterChange() {
     for (const el of $$('[data-dl]')) el.textContent = inv[el.dataset.dl] || '';
     const cnt = {}; for (const l of P.letters) { const v = P.given[l] !== undefined ? String(P.given[l]) : U.s['d' + l]; if (v) cnt[v] = (cnt[v] || 0) + 1; }
     for (const el of $$('[data-dg]')) el.classList.toggle('dup', !!el.value && cnt[el.value] > 1);
-    for (const el of $$('.eqg [data-dg]')) el.parentElement.classList.toggle('hl', ST.set.hl && document.activeElement && document.activeElement.dataset && document.activeElement.dataset.s === el.dataset.s && document.activeElement !== el);
+    for (const el of $$('.eqg [data-dg]')) el.parentElement.classList.toggle('hl', ST.set.hl && document.activeElement && document.activeElement.dataset && document.activeElement.dataset.el === el.dataset.el && document.activeElement !== el);
   }
 }
 function gridInputs() { return $$('#grid input'); }
@@ -344,7 +345,7 @@ document.addEventListener('focusin', e => {
   const el = e.target; if (!P || el.tagName !== 'INPUT') return;
   if (el.closest('#grid')) lastFocus = el;
   for (const c of $$('.cell.hl')) c.classList.remove('hl');
-  if (ST.set.hl && el.dataset.dg && el.closest('.eqg')) for (const x of $$(`.eqg input[data-s="${CSS.escape(el.dataset.s)}"]`)) if (x !== el) x.parentElement.classList.add('hl');
+  if (ST.set.hl && el.dataset.dg && el.closest('.eqg')) for (const x of $$(`.eqg input[data-el="${CSS.escape(el.dataset.el)}"]`)) if (x !== el) x.parentElement.classList.add('hl');
   if (ST.set.hl && el.dataset.h !== undefined && el.closest('#grid')) for (const x of $$(`#grid input[data-h="${CSS.escape(el.dataset.h)}"]`)) x.parentElement.classList.add('hl');
   if (el.select && el.maxLength && el.maxLength <= 3) el.select();
 });
@@ -377,9 +378,14 @@ $('#optAlpha').onchange = e => { ST.opts.alpha = e.target.value; fresh(ST.cur); 
 document.addEventListener('change', e => { if (e.target.id === 'pkShow') { ST.opts.portaKey = e.target.checked; afterChange(); persist(); } });
 $('#optAuto').onchange = e => {
   const on = e.target.checked;
-  if (P && autoType(P.type) && P.mode === 'sub') {
+  if (P && (P.mode === 'sub' || P.mode === 'fm')) {
     if (on) { for (const c of P.cells) { const v = U.vals[c.i]; if (v && !U.map[c.k]) U.map[c.k] = v; } }
-    else { for (const c of P.cells) U.vals[c.i] = U.map[c.k] || ''; }
+    else { for (const c of P.cells) U.vals[c.i] = (P.ijTok && U.ij && U.ij[c.i] && U.map[c.k] === 'I') ? U.ij[c.i] : (U.map[c.k] || ''); }
+  }
+  if (P && P.type === 'crypta') {
+    const lines = P.lines;
+    if (on) { lines.forEach((w, r) => [...w].forEach((l, c) => { const v = U.s['e' + r + '_' + c]; if (v && !U.s['d' + l]) U.s['d' + l] = v; })); }
+    else { lines.forEach((w, r) => [...w].forEach((l, c) => { U.s['e' + r + '_' + c] = U.s['d' + l] || ''; })); }
   }
   ST.opts.autofill = on; render(); persist();
 };
@@ -441,10 +447,10 @@ function hint() {
   if (!P || R.done) return;
   const eq = CB.EQ[P.eq];
   if (subCells()) {
-    const keys = [...new Set(P.cells.filter(c => !eq(U.vals[c.i] || '', c.a)).map(c => c.k))];
+    const keys = [...new Set(P.cells.filter(c => P.mode === 'fm' ? U.vals[c.i] !== c.trip : !eq(U.vals[c.i] || '', c.a)).map(c => c.k))];
     if (!keys.length) { setMsg(P.kwAnswer ? 'The plaintext is done. The keyword is up to you.' : 'Nothing left to reveal. Try Check.'); return; }
     const k = keys[Math.floor(Math.random() * keys.length)];
-    for (const c of P.cells) if (c.k === k) { U.vals[c.i] = c.a; const el = $(`#grid input[data-i="${c.i}"]`); el.value = c.a; el.classList.add('rv'); }
+    for (const c of P.cells) if (c.k === k) { const v = P.mode === 'fm' ? c.trip : c.a; U.vals[c.i] = v; const el = $(`#grid input[data-i="${c.i}"]`); el.value = v; el.classList.add('rv'); }
   } else if (P.mode === 'sub' || P.mode === 'fm') {
     const keys = [...new Set(P.cells.map(c => c.k))].filter(k => P.mode === 'fm' ? U.map[k] !== P.sol[k] : P.ijTok ? P.cells.some(c => c.k === k && ((U.ij[c.i] && U.map[k] === 'I') ? U.ij[c.i] : (U.map[k] || '')) !== c.a) : !eq(U.map[k] || '', P.sol[k]));
     if (!keys.length) { if (P.kwAnswer) setMsg('The plaintext is done. The keyword is up to you.'); else setMsg('Nothing left to reveal. Try Check.'); return; }
@@ -467,11 +473,11 @@ function solveAll() {
   if (!P || R.done) return;
   if (ST.set.confirm && !$('#bSolve').dataset.armed) { $('#bSolve').dataset.armed = '1'; $('#bSolve').textContent = 'Sure?'; setTimeout(() => { delete $('#bSolve').dataset.armed; $('#bSolve').textContent = 'Solve'; }, 2500); return; }
   delete $('#bSolve').dataset.armed; $('#bSolve').textContent = 'Solve';
-  if (subCells()) { for (const c of P.cells) setKey(c.k, P.sol[c.k], null); P.cells.forEach(c => U.vals[c.i] = c.a); for (const x of $$('#grid input')) { x.value = U.vals[+x.dataset.i]; x.classList.add('rv'); } }
+  if (subCells()) { for (const c of P.cells) setKey(c.k, P.sol[c.k], null); P.cells.forEach(c => U.vals[c.i] = P.mode === 'fm' ? c.trip : c.a); for (const x of $$('#grid input')) { x.value = U.vals[+x.dataset.i]; x.classList.add('rv'); } }
   else if (P.mode === 'sub' || P.mode === 'fm') { for (const c of P.cells) setKey(c.k, P.sol[c.k], null); if (P.ijTok) { for (const c of P.cells) if (c.a === 'I' || c.a === 'J') U.ij[c.i] = c.a; restore(); } for (const x of $$('#grid input')) x.classList.add('rv'); }
   else { P.cells.forEach(c => U.vals[c.i] = c.a); for (const x of $$('#grid input')) { x.value = U.vals[+x.dataset.i]; x.classList.add('rv'); } }
   if (P.type === 'bacon') { for (const s of P.syms) U.ab[s] = P.symA.includes(s) ? 'A' : 'B'; restore(); }
-  if (P.type === 'crypta') { for (const l of P.letters) if (P.given[l] === undefined) U.s['d' + l] = String(P.csol[l]); restore(); }
+  if (P.type === 'crypta') { for (const l of P.letters) if (P.given[l] === undefined) U.s['d' + l] = String(P.csol[l]); P.lines.forEach((w, r) => [...w].forEach((l, c) => { U.s['e' + r + '_' + c] = String(P.csol[l]); })); restore(); }
   if (P.kwAnswer) { U.s.kw = P.kw; restore(); }
   R.el = R.el + (Date.now() - R.tS); R.done = true; R.revealed = true; ST.combo = 0;
   hudCombo(); afterChange(); renderDone(); tick(); persist();
