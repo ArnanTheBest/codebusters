@@ -87,6 +87,10 @@ body.optsHidden .ctrl{padding:10px 0;flex-wrap:nowrap}body.optsHidden #cipherSel
   <h4>Display</h4>
   <label><input type="checkbox" data-chk="timer"> Show the timer</label>
   <label><input type="checkbox" data-chk="combo"> Show the combo counter</label>
+  <label><input type="checkbox" data-chk="freqAbove"> Show letter counts above the ciphertext</label>
+  <h4>Accent color</h4>
+  <div style="display:flex;align-items:center;gap:10px"><input type="range" id="hueRange" min="0" max="359" step="1" aria-label="Accent color" class="hue"><button class="btn" id="hueReset" style="min-height:34px;padding:0 10px;font-size:14px">Gold</button></div>
+  <p class="note" style="margin:6px 0 0;color:var(--mute);font-size:13px">Also colors the app icon used when you add this site to your Home Screen.</p>
   <h4>Saved puzzles</h4>
   <button class="btn" id="resetAll" style="width:100%">Erase all saved puzzles</button>
 </div>
@@ -110,7 +114,7 @@ body.optsHidden .ctrl{padding:10px 0;flex-wrap:nowrap}body.optsHidden #cipherSel
     <div class="seg" id="lvlSeg"><button data-l="regional" aria-pressed="true">Regional</button><button data-l="state" aria-pressed="false">State</button></div>
     <label>Difficulty <select id="optDiff"><option value="standard">Standard</option><option value="hard">Hard</option><option value="expert">Expert</option></select></label>
     <label>Length <select id="optLen"><option value="any">Any</option><option value="short">Short</option><option value="medium">Medium</option><option value="long">Long</option></select></label>
-    <label id="autoWrap"><input type="checkbox" id="optAuto" checked style="width:20px;height:20px;accent-color:#e8b931"> Auto-fill</label>
+    <label id="autoWrap"><input type="checkbox" id="optAuto" checked style="width:20px;height:20px;accent-color:var(--gold)"> Auto-fill</label>
     <label id="alphaWrap">Alphabet <select id="optAlpha"><option value="any">Any</option><option value="random">Random</option><option value="K1">K1</option><option value="K2">K2</option><option value="K3">K3</option></select></label>
     <button class="optt" id="optToggle" aria-expanded="true">Hide options ▴</button>
   </div>
@@ -138,6 +142,12 @@ body.optsHidden .ctrl{padding:10px 0;flex-wrap:nowrap}body.optsHidden #cipherSel
 .w{display:flex;gap:2px;align-items:flex-end}
 .cell{display:flex;flex-direction:column;align-items:center;width:34px}
 .cell .ct{font:700 18px/1.4 "Atkinson Hyperlegible Mono",monospace;white-space:nowrap;color:var(--gold)}
+.cell .fq{font:400 11px/1.1 "Atkinson Hyperlegible Mono",monospace;color:var(--faint);min-height:12px}
+.ft input.w2{width:30px;font-size:14px}
+.hp td,.hp th{min-width:32px}
+input.hue{flex:1;height:28px;-webkit-appearance:none;appearance:none;background:linear-gradient(90deg,hsl(0 80% 55%),hsl(60 80% 55%),hsl(120 80% 55%),hsl(180 80% 55%),hsl(240 80% 55%),hsl(300 80% 55%),hsl(359 80% 55%));border:1px solid var(--line);border-radius:2px}
+input.hue::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:30px;background:var(--ink);border:2px solid var(--bg)}
+input.hue::-moz-range-thumb{width:14px;height:28px;background:var(--ink);border:2px solid var(--bg);border-radius:0}
 .cell .kk{font:400 12px/1.2 "Atkinson Hyperlegible Mono",monospace;color:var(--faint);min-height:14px;letter-spacing:.02em}
 .cell .ab{font:700 11px/1.3 "Atkinson Hyperlegible Mono",monospace;color:var(--gold);letter-spacing:.05em;min-height:14px}
 .cell input{width:34px;height:34px;padding:0;text-align:center;font:700 19px "Atkinson Hyperlegible Mono",monospace;border:1px solid var(--boxline);border-radius:0;background:var(--box);text-transform:uppercase;color:var(--boxtxt)}
@@ -276,10 +286,10 @@ table.pt{border-collapse:collapse;width:100%;margin:8px 0;font-size:15px}
 </section>
 </main>
 
-<script src="data.js?v=10"></script>
-<script src="cipher.js?v=10"></script>
-<script src="manual.js?v=10"></script>
-<script src="app.js?v=10"></script>
+<script src="data.js?v=11"></script>
+<script src="cipher.js?v=11"></script>
+<script src="manual.js?v=11"></script>
+<script src="app.js?v=11"></script>
 <script>
 if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
   addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
