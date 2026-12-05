@@ -82,7 +82,7 @@ const ST = Object.assign({ combo: 0, best: 0, cur: 'aristo', div: 'C', opts: { l
   const old = store.get('cbp.v2'); if (!old) return {}; const pz = {}; for (const k in old.pz || {}) pz['C:' + k] = old.pz[k]; return Object.assign(old, { pz, div: 'C' });
 })());
 ST.div = 'C';
-ST.set = Object.assign({ theme: 'dark', scale: 1, timer: true, advance: true, hl: true, combo: true, confirm: false, opts: true }, ST.set || {});
+ST.set = Object.assign({ theme: 'dark', scale: 1, timer: true, advance: true, hl: true, combo: true, confirm: false, opts: true, freqAbove: false, hue: 45 }, ST.set || {});
 const pzKey = (t = ST.cur) => 'C:' + t;
 let P = null, U = null, R = null, CT = null, lastFocus = null, saveT = 0;
 const emptyU = () => ({ map: {}, vals: [], ab: {}, s: {}, ij: {} });
@@ -120,7 +120,8 @@ const subCells = () => (P.mode === 'sub' || P.mode === 'fm') && !useAuto();
 function cellHTML(c) {
   const cls = ['cell']; const keyed = (P.mode === 'sub' || P.mode === 'fm') && useAuto();
   if (P.type === 'bacon') cls.push('bac'); else if (P.mode === 'fm') cls.push('fm'); else if (c.c === '') cls.push('blank'); else if (c.c.length === 3) cls.push('n3'); else if (c.c.length === 2) cls.push('n2');
-  return `<div class="${cls.join(' ')}">${P.type === 'porta' ? `<span class="kk" data-kk="${c.i}"></span>` : ''}<span class="ct">${esc(c.c) || '&nbsp;'}</span>${P.type === 'bacon' ? `<span class="ab" data-ab="${c.i}"></span>` : ''}<input data-i="${c.i}"${keyed ? ` data-k="${esc(c.k)}"` : ''}${c.k ? ` data-h="${esc(c.k)}"` : ''} maxlength="${P.mode === 'fm' ? 3 : 1}" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="${c.c ? 'Under ' + esc(c.c) : 'Letter ' + (c.i + 1)}"></div>`;
+  const fq = ST.set.freqAbove && c.c && P.type !== 'columnar' ? `<span class="fq">${P._cnt[c.k || c.c] || ''}</span>` : '';
+  return `<div class="${cls.join(' ')}">${fq}${P.type === 'porta' ? `<span class="kk" data-kk="${c.i}"></span>` : ''}<span class="ct">${esc(c.c) || '&nbsp;'}</span>${P.type === 'bacon' ? `<span class="ab" data-ab="${c.i}"></span>` : ''}<input data-i="${c.i}"${keyed ? ` data-k="${esc(c.k)}"` : ''}${c.k ? ` data-h="${esc(c.k)}"` : ''} maxlength="${P.mode === 'fm' ? 3 : 1}" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="${c.c ? 'Under ' + esc(c.c) : 'Letter ' + (c.i + 1)}"></div>`;
 }
 function givHTML() {
   let h = P.info.filter(([k]) => !HIDE_INFO.includes(k)).map(([k, v]) => `<div><b>${esc(k)}</b>${esc(v)}</div>`).join('');
@@ -137,7 +138,8 @@ function render() {
   $('#pMeta').textContent = [P.level === 'state' ? 'State / Nationals' : 'Regional', { standard: 'Standard', hard: 'Hard', expert: 'Expert' }[P.diff || 'standard']].concat(P.tags).join(' · ');
   $('#pGiv').innerHTML = givHTML();
   $('#pEq').innerHTML = P.type === 'crypta' ? eqHTML() : '';
-  $('#grid').innerHTML = P.words.map(w => `<div class="w">${w.map(c => c.p ? `<div class="cell p"><span class="ct">&nbsp;</span><span class="pp ${/['"‘’“”`]/.test(c.p) ? 'hi' : /[,.;_]/.test(c.p) ? 'lo' : 'mid'}">${esc(c.p)}</span></div>` : cellHTML(c)).join('')}</div>`).join('');
+  P._cnt = {}; for (const c of P.cells) { const t = c.k || c.c; if (t) P._cnt[t] = (P._cnt[t] || 0) + 1; }
+  $('#grid').innerHTML = P.words.map(w => `<div class="w">${w.map(c => c.p ? `<div class="cell p">${ST.set.freqAbove ? '<span class="fq"></span>' : ''}<span class="ct">&nbsp;</span><span class="pp ${/['"‘’“”`]/.test(c.p) ? 'hi' : /[,.;_]/.test(c.p) ? 'lo' : 'mid'}">${esc(c.p)}</span></div>` : cellHTML(c)).join('')}</div>`).join('');
   let x = '';
   if (P.mode === 'fm') x = `<div class="live"><small>Your decode so far</small><span id="fmOut">?</span></div>`;
   if (P.type === 'columnar') x = `<div class="live"><small>Ciphertext</small>${esc(P.cipher.match(/.{1,5}/g).join(' '))}</div>`;
@@ -213,9 +215,12 @@ function renderTool() {
   } else if (t === 'checker') { h += squareHTML('checker'); title = 'Polybius square'; }
   else if (t === 'nihilist') { h += squareHTML('nihilist'); title = 'Polybius square'; }
   else if (t === 'homo') {
-    title = 'Band table';
+    title = 'Homophonic table';
     const cnt = {}; for (const c of P.cells) cnt[c.k] = (cnt[c.k] || 0) + 1;
-    h += `<div class="tsec"><h3>Band table</h3><p>Each row is one band of 25 numbers in alphabet order (I/J together). Type a start letter to fill a band, or fill numbers one at a time.${subCells() ? ' Auto-fill is off, so this table is just for notes.' : ' Typing here fills the puzzle too.'}</p><div class="scroll"><table class="ft">${[0, 1, 2, 3].map(b => `<tr><td class="lab">Start ${inp(`data-band="${b}" data-s="band${b}" maxlength="1" aria-label="Band ${b + 1} start letter"`)}</td>${[...Array(25).keys()].map(j => { const n = fmt(25 * b + 1 + j); return `<th style="font-size:12px">${n}<br><span style="font-weight:400;color:var(--mute)">${cnt[n] || '·'}</span></th>`; }).join('')}</tr><tr><td class="lab">${fmt(25 * b + 1)}–${fmt(25 * b + 25)}</td>${[...Array(25).keys()].map(j => `<td>${inp(`data-k="${fmt(25 * b + 1 + j)}" maxlength="1" aria-label="Number ${fmt(25 * b + 1 + j)}"`)}</td>`).join('')}</tr>`).join('')}</table></div></div>`;
+    const nums = Object.keys(cnt).sort((a, b) => (a === '00' ? 100 : +a) - (b === '00' ? 100 : +b));
+    const L = [...CB.P25];
+    h += `<div class="tsec"><h3>Homophonic table</h3><p>Like the real test: the alphabet is across the top (I/J share a column). Write each number under the letter it stands for, in its row: 01–25 in row 1, 26–50 in row 2, 51–75 in row 3, 76–00 in row 4. To fill a whole row at once, type its starting letter in the Start box.${subCells() ? ' Auto-fill is off, so this table is just for notes.' : ' Typing here fills the puzzle too.'}</p><div class="scroll"><table class="ft hp"><tr><td class="lab">Plain</td><td class="lab">Start</td>${L.map(l => `<th>${l === 'I' ? 'I/J' : l}</th>`).join('')}</tr>${[0, 1, 2, 3].map(b => `<tr><td class="lab">${fmt(25 * b + 1)}–${fmt(25 * b + 25)}</td><td>${inp(`data-band="${b}" data-s="band${b}" maxlength="1" aria-label="Row ${b + 1} start letter"`)}</td>${L.map(l => `<td>${inp(`data-hp="${b}:${l}" maxlength="2" inputmode="numeric" aria-label="Row ${b + 1} number for ${l === 'I' ? 'I/J' : l}"`, 'w2')}</td>`).join('')}</tr>`).join('')}</table></div></div>` +
+      `<div class="tsec"><h3>Number counts</h3><div class="mini">${nums.map(n => `<span><b>${n}</b> ×${cnt[n]}</span>`).join('')}</div></div>`;
   } else if (t === 'bacon') {
     title = 'A/B sorter & table';
     h += `<div class="tsec"><h3>A / B sorter</h3><p>Tap a symbol to mark it A or B. The pattern shows above each box.</p><div class="symrow">${P.syms.map((s, i) => `<button class="sym" data-si="${i}"><span>${esc(s)}</span><b>?</b></button>`).join('')}</div></div>` +
@@ -273,6 +278,11 @@ function afterChange() {
     const used = {}; for (const k in U.map) { const v = U.map[k]; if (v) (used[v] = used[v] || new Set()).add(k); }
     for (const x of $$('input[data-k]')) x.classList.toggle('dup', !!x.value && !!used[x.value] && used[x.value].size > 1);
   }
+  if ($('[data-hp]')) {
+    const bandOf = k => Math.floor(((k === '00' ? 100 : +k) - 1) / 25), at = {};
+    for (const k in U.map) if (U.map[k]) { const key = bandOf(k) + ':' + U.map[k]; if (!at[key]) at[key] = k; }
+    for (const el of $$('[data-hp]')) if (document.activeElement !== el) el.value = at[el.dataset.hp] || '';
+  }
   if ($('[data-kp]')) {
     const inv = {}; for (const k in U.map) if (U.map[k]) inv[U.map[k]] = inv[U.map[k]] ? inv[U.map[k]] : k;
     for (const el of $$('[data-kp]')) if (document.activeElement !== el) el.value = inv[el.dataset.kp] || '';
@@ -302,6 +312,15 @@ document.addEventListener('input', e => {
   if (el.dataset.band !== undefined) {
     let v = clean(el.value); if (v === 'J') v = 'I'; el.value = v; U.s[el.dataset.s] = v; const b = +el.dataset.band;
     for (let j = 0; j < 25; j++) setKey(fmt(25 * b + 1 + j), v ? CB.P25[(CB.P25.indexOf(v) + j) % 25] : '', null);
+    afterChange(); persistSoon(); return;
+  }
+  if (el.dataset.hp !== undefined) {
+    const v = el.value.replace(/\D/g, '').slice(0, 2); el.value = v;
+    const [b, L] = el.dataset.hp.split(':');
+    if (v.length === 1) return;
+    const bandOf = k => Math.floor(((k === '00' ? 100 : +k) - 1) / 25);
+    for (const k in U.map) if (U.map[k] === L && bandOf(k) === +b && k !== v) setKey(k, '', null);
+    if (v) setKey(v, L, null);
     afterChange(); persistSoon(); return;
   }
   if (el.dataset.kp !== undefined) {
@@ -486,9 +505,25 @@ $('#bCheck').onclick = check; $('#bHint').onclick = hint; $('#bReset').onclick =
 $('#bNew').onclick = () => { fresh(ST.cur); render(); persist(); };
 
 /* ---------------- Settings ---------------- */
+function accentIcon(hue) {
+  try {
+    const cv = document.createElement('canvas'); cv.width = cv.height = 180; const x = cv.getContext('2d');
+    const col = `hsl(${hue} 80% 55%)`; x.fillStyle = '#0f1013'; x.fillRect(0, 0, 180, 180);
+    x.strokeStyle = col; x.lineWidth = 9; x.strokeRect(26, 26, 128, 128);
+    x.lineWidth = 9; const ln = (y, a, b) => { x.beginPath(); x.moveTo(26 + 128 * a, 26 + 128 * y); x.lineTo(26 + 128 * b, 26 + 128 * y); x.stroke(); };
+    ln(.34, .2, .36); ln(.34, .46, .8); ln(.5, .2, .5); ln(.5, .6, .8); ln(.66, .2, .62);
+    const url = cv.toDataURL('image/png');
+    for (const rel of ['apple-touch-icon', 'icon']) { let l = document.querySelector(`link[rel="${rel}"]`); if (!l) { l = document.createElement('link'); l.rel = rel; document.head.appendChild(l); } l.href = url; }
+  } catch (e) { }
+}
 function applySettings() {
   const st = ST.set;
   document.documentElement.dataset.theme = st.theme;
+  const h = +st.hue, light = st.theme === 'light', rs = document.documentElement.style;
+  rs.setProperty('--gold', light ? `hsl(${h} 100% 27%)` : `hsl(${h} 80% 55%)`);
+  rs.setProperty('--goldd', light ? `hsl(${h} 90% 91%)` : `hsl(${h} 55% 14%)`);
+  const hr = $('#hueRange'); if (hr && document.activeElement !== hr) hr.value = h;
+  clearTimeout(window.__iconT); window.__iconT = setTimeout(() => accentIcon(h), 300);
   document.documentElement.style.setProperty('--scale', st.scale);
   document.body.classList.toggle('notimer', !st.timer);
   $('.combo').style.display = st.combo ? '' : 'none';
@@ -499,17 +534,19 @@ function applySettings() {
   for (const c of $$('[data-chk]')) c.checked = !!st[c.dataset.chk];
 }
 document.addEventListener('click', e => {
-  const b = e.target.closest('[data-set],#setBtn,#setClose,#optToggle,#resetAll'); if (!b) return;
+  const b = e.target.closest('[data-set],#setBtn,#setClose,#optToggle,#resetAll,#hueReset'); if (!b) return;
   if (b.id === 'setBtn') { $('#setPanel').hidden = !$('#setPanel').hidden; return; }
   if (b.id === 'setClose') { $('#setPanel').hidden = true; return; }
   if (b.id === 'optToggle') { ST.set.opts = !ST.set.opts; applySettings(); store.set('cbp.v3', ST); return; }
+  if (b.id === 'hueReset') { ST.set.hue = 45; applySettings(); store.set('cbp.v3', ST); return; }
   if (b.id === 'resetAll') {
     if (!b.dataset.armed) { b.dataset.armed = '1'; b.textContent = 'Tap again to erase everything'; setTimeout(() => { delete b.dataset.armed; b.textContent = 'Erase all saved puzzles'; }, 3000); return; }
     ST.pz = {}; ST.combo = 0; ST.best = 0; P = null; store.set('cbp.v3', ST); hudCombo(); openType(ST.cur); b.textContent = 'Erased'; delete b.dataset.armed; return;
   }
   const [k, v] = b.dataset.set.split(':'); ST.set[k] = k === 'scale' ? +v : v; applySettings(); store.set('cbp.v3', ST);
 });
-document.addEventListener('change', e => { const c = e.target; if (c.dataset && c.dataset.chk) { ST.set[c.dataset.chk] = c.checked; applySettings(); store.set('cbp.v3', ST); } });
+document.addEventListener('change', e => { const c = e.target; if (c.dataset && c.dataset.chk) { ST.set[c.dataset.chk] = c.checked; applySettings(); store.set('cbp.v3', ST); if (c.dataset.chk === 'freqAbove' && P) { render(); } } });
+document.addEventListener('input', e => { if (e.target.id === 'hueRange') { ST.set.hue = +e.target.value; applySettings(); store.set('cbp.v3', ST); } });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') $('#setPanel').hidden = true; });
 applySettings();
 
