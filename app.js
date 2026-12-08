@@ -306,7 +306,7 @@ function afterChange() {
   }
 }
 function gridInputs() { return $$('#grid input'); }
-function focusNext(el) { const list = gridInputs(), i = list.indexOf(el); if (i < 0) return; const nxt = list.slice(i + 1).find(x => !x.value) || list[i + 1]; if (nxt) nxt.focus({ preventScroll: false }); }
+function focusNext(el) { const list = gridInputs(), i = list.indexOf(el); if (i < 0) return; const nxt = list.slice(i + 1).find(x => !x.value) || list.slice(0, i).find(x => !x.value) || list[i + 1]; if (nxt) nxt.focus({ preventScroll: false }); }
 document.addEventListener('input', e => {
   const el = e.target; if (!P || !(el.tagName === 'INPUT' || el.tagName === 'TEXTAREA')) return;
   if (el.dataset.band !== undefined) {
