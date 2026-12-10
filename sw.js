@@ -1,7 +1,7 @@
 /* Codebusters Practice — offline support. Change VERSION whenever you update the files. */
-const VERSION = 'cbp-v12';
+const VERSION = 'cbp-v13';
 const RUNTIME = 'cbp-runtime';
-const CORE = ['./', 'index.html', 'data.js', 'cipher.js', 'manual.js', 'app.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-180.png', 'icon-maskable-512.png'];
+const CORE = ['./', 'index.html', 'data.js', 'cipher.js', 'manual.js', 'app.js', 'generate.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-180.png', 'icon-maskable-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
