@@ -47,7 +47,7 @@ function hardness(t, es) {
   return 3 * (1 - shortF) + 3 * (1 - common) + (es ? 0 : dev / 40) + 12 * rare + 0.4 * (n / words.length) - 0.5 * Math.min(ones, 3);
 }
 function prep(list, es) {
-  return list.map(q => ({ t: q.t, a: q.a || 'Unknown', n: lettersOf(norm(q.t, es), es ? ES : AZ).length, h: hardness(q.t, es) }));
+  return list.map(q => ({ t: q.t, a: q.a || 'Unknown', n: lettersOf(norm(q.t, es), es ? ES : AZ).length, h: hardness(q.t, es), th: themeOf(q.a) }));
 }
 let DIFF = 'hard';
 function thresholds() {
@@ -60,8 +60,20 @@ function trimTo(q, hi, es) {
   for (const w of words) { const k = lettersOf(norm(w, es), es ? ES : AZ).length; if (n + k > hi && out.length) break; out.push(w); n += k; }
   return { t: out.join(' '), a: q.a, n };
 }
+let KWOVR = null, KEY2 = null, CUSTOMQ = null, THEME = 'any';
+const TH = {
+  silly: 'ambrose bierce|groucho|yogi berra|will rogers|mark twain|oscar wilde|douglas adams|pratchett|seuss|roald dahl|lewis carroll|pangram|practice line|stengel|satchel|milne|silverstein|jim henson|bob ross|chesterton|rochefoucauld|lichtenberg|kenneth grahame|rogers',
+  proverbs: 'proverb|refr|aesop',
+  sports: 'lombardi|wooden|babe ruth|jordan|gretzky|ashe|owens|muhammad ali|hogan|rockne|thorpe|didrikson|jackie robinson|gehrig|pele|wilma rudolph|clemente|bruce lee|shackleton|amundsen|hillary|cousteau|earhart|lindbergh',
+  science: 'einstein|newton|curie|sagan|galileo|tesla|edison|feynman|hawking|turing|lovelace|hopper|darwin|faraday|kelvin|rutherford|pasteur|maxwell|kepler|copernicus|bohr|planck|schrodinger|fermi|meitner|mcclintock|chien-shiung|hodgkin|noether|germain|ramanujan|euler|laplace|poincare|polya|erdos|neumann|alan kay|dijkstra|knuth|kernighan|torvalds|fred brooks|abelson|shannon|friedman|yardley|babbage|pascal|descartes|fermat|euclid|archimedes|pythagoras|hypatia|gauss|huxley|heisenberg|dirac|tyson|bill nye|goodall|rachel carson|rosalind|katherine johnson|jemison|sally ride|armstrong|aldrin|gagarin|tsiolkovsky|von braun|goddard|wright|graham bell|morse|hubble|salk|pauling|mendel|lavoisier|hooke|tycho|lamarr|maria mitchell|kettering|berners|papert|kamen|woodie flowers|buckminster|alhazen|khwarizmi|avicenna|lise|leonardo|hamilton',
+  literature: 'shakespeare|austen|dickens|bronte|poe|conan doyle|verne|wells|kipling|stevenson|alcott|thoreau|emerson|whitman|dickinson|frost|sandburg|langston|hurston|melville|hawthorne|irving|mary shelley|bysshe|swift|alexander pope|samuel johnson|milton|keats|wordsworth|coleridge|byron|tolkien|c.s. lewis|asimov|clarke|bradbury|l\'engle|e.b. white|barrie|baum|burnett|beatrix|hugo|tolstoy|goethe|proust|camus|saint-exupery|gide|montaigne|voltaire|tagore|rumi|gibran|khayyam|angelou|cervantes|carlyle|ruskin|longfellow|bradstreet|stowe|andersen|homer|ovid|virgil|horace|juvenal|sophocles|aeschylus|euripides|machado|bécquer|becquer|calderón|quevedo|lope|gracián|sor juana|rosalía|mistral|rojas',
+};
+const THRE = Object.fromEntries(Object.entries(TH).map(([k, v]) => [k, new RegExp(v, 'i')]));
+function themeOf(a) { a = a || ''; for (const k of ['silly', 'proverbs', 'sports', 'science', 'literature']) if (THRE[k].test(a)) return k; return 'inspire'; }
 function pickQuote(r, lang, lo, hi, core) {
-  const src = lang === 'es' ? G.CB_BANK_ES : (core ? G.CB_CORE : G.CB_BANK_EN);
+  if (CUSTOMQ) return CUSTOMQ;
+  let src = lang === 'es' ? G.CB_BANK_ES : (core ? G.CB_CORE : G.CB_BANK_EN);
+  if (THEME !== 'any' && lang !== 'es') { const th = src.filter(q => (q.th || themeOf(q.a)) === THEME); if (th.length >= 12) src = th; }
   let pool = src.filter(q => q.n >= lo && q.n <= hi);
   if (DIFF !== 'standard') {
     const th = thresholds()[lang === 'es' ? 'es' : 'en'][DIFF === 'expert' ? 1 : 0];
@@ -77,6 +89,7 @@ function pickQuote(r, lang, lo, hi, core) {
   return { t, a, n };
 }
 function comboES(r, lo) {
+  if (CUSTOMQ) return CUSTOMQ;
   const shorts = G.CB_BANK_ES.filter(q => q.n < lo && q.a === 'Refrán');
   let parts = [], n = 0, g = 0;
   while (n < lo && g++ < 6) { const q = pick(r, shorts); if (parts.includes(q)) continue; parts.push(q); n += q.n; }
@@ -115,7 +128,7 @@ function makeSub(r, alpha, kind) {
     for (;;) { const s = shuffle(r, [...alpha]); if (s.every((c, i) => c !== alpha[i])) { const map = {}; [...alpha].forEach((c, i) => map[c] = s[i]); return { map, kind }; } }
   }
   for (let t = 0; t < 300; t++) {
-    const kw = pick(r, WORDS().KW), K = keyed(kw, alpha);
+    const kw = KWOVR || pick(r, WORDS().KW), K = keyed(kw, alpha);
     const shifts = shuffle(r, [...Array(n).keys()].filter(s => kind !== 'K3' || s > 0));
     for (const s of shifts) {
       const map = {};
@@ -150,7 +163,7 @@ function genSubst(r, o, kind, depth = 0) {
     const CL = new Set([...PL].map(c => S.map[c]));
     const ks = [...new Set(S.kw)];
     const ok = ak === 'K1' ? ks.every(c => PL.has(c)) : ak === 'K2' ? ks.every(c => CL.has(c)) : ks.every(c => PL.has(c) && CL.has(c));
-    if (ok) break;
+    if (ok || KWOVR) break;
     if (divB) break;
     if (t === 399) { if (depth < 6) return genSubst(r, o, kind, depth + 1); ak = 'random'; S = makeSub(r, alpha, 'random'); }
   }
@@ -216,7 +229,7 @@ function genFrac(r, o) {
   const q = pickQuote(r, 'en', ...lenR(o.len, [55, 105]).map((v, i) => i ? Math.min(v, 130) : v), o.core);
   const text = norm(q.t), ws = text.split(' ').map(w => lettersOf(w, AZ)).filter(Boolean);
   let m = ws.map(w => [...w].map(c => MORSE[c]).join('x')).join('xx'); while (m.length % 3) m += 'x';
-  const kw = pick(r, WORDS().KW), K = keyed(kw, AZ);
+  const kw = KWOVR || pick(r, WORDS().KW), K = keyed(kw, AZ);
   const cells = []; for (let i = 0; i < m.length; i += 3) { const t = m.slice(i, i + 3); const c = K[TRIP.indexOf(t)]; cells.push({ c, k: c, a: '', trip: t }); }
   const sol = {}; TRIP.forEach((t, i) => sol[K[i]] = t);
   const idxs = ws.map((w, i) => i).filter(i => ws[i].length >= 4 && (DIFF === 'standard' || ws[i].length <= 5));
@@ -283,7 +296,7 @@ function genPorta(r, o) {
   const state = o.level === 'state';
   const q = pickQuote(r, 'en', ...lenR(o.len, [55, 110]), o.core);
   const L = lettersOf(norm(q.t), AZ);
-  const kw = pick(r, WORDS().KW.filter(w => w.length >= 4 && w.length <= 7));
+  const kw = KWOVR || pick(r, WORDS().KW.filter(w => w.length >= 4 && w.length <= 7));
   const cells = [...L].map((ch, i) => ({ c: portaEnc(ch, kw[i % kw.length]), a: ch }));
   const info = [];
   if (state) { info.push(['Crib', 'The plaintext begins with ' + L.slice(0, DIFF === 'standard' ? Math.max(4, kw.length + 1) : Math.max(3, kw.length)) + '.']); }
@@ -323,7 +336,7 @@ function genNihilist(r, o) {
   const state = o.level === 'state';
   const q = pickQuote(r, 'en', ...lenR(o.len, [45, 100]).map((v, i) => i ? Math.min(v, 120) : v), o.core);
   const L = lettersOf(norm(q.t), AZ);
-  const polyKW = pick(r, WORDS().KW), key = pick(r, WORDS().KW.filter(w => w.length >= 3 && w.length <= 6 && w !== polyKW));
+  const polyKW = KWOVR || pick(r, WORDS().KW), key = (KEY2 && KEY2.length >= 2 ? KEY2 : null) || pick(r, WORDS().KW.filter(w => w.length >= 3 && w.length <= 6 && w !== polyKW));
   const S = sq25(polyKW);
   const cells = [...L].map((ch, i) => ({ c: String(coord(S, ch) + coord(S, key[i % key.length])), a: ch }));
   const info = [];
@@ -343,7 +356,7 @@ function genChecker(r, o) {
   const state = o.level === 'state';
   const q = pickQuote(r, 'en', ...lenR(o.len, [45, 100]).map((v, i) => i ? Math.min(v, 120) : v), o.core);
   const text = norm(q.t), L = lettersOf(text, AZ);
-  const polyKW = pick(r, WORDS().KW), rowW = pick(r, WORDS().ISO5);
+  const polyKW = KWOVR || pick(r, WORDS().KW), rowW = pick(r, WORDS().ISO5);
   const colW = pick(r, WORDS().ISO5.filter(w => ![...w].some(c => rowW.includes(c))));
   const S = sq25(polyKW), enc = ch => { const i = S.indexOf(ch === 'J' ? 'I' : ch); return rowW[(i / 5) | 0] + colW[i % 5]; };
   const cells = [...L].map(ch => { const p = enc(ch); return { c: p, k: p, a: ch }; });
@@ -363,7 +376,7 @@ function genHomo(r, o) {
   const state = o.level === 'state';
   const q = pickQuote(r, 'en', ...lenR(o.len, [60, 120]), o.core);
   const text = norm(q.t), L = lettersOf(text, AZ);
-  const kw = pick(r, WORDS().ISO4), idx = ch => P25.indexOf(ch === 'J' ? 'I' : ch);
+  const kw = (KWOVR && new Set(KWOVR.replace(/J/g, 'I')).size === 4 && KWOVR.length === 4 ? KWOVR.replace(/J/g, 'I') : null) || pick(r, WORDS().ISO4), idx = ch => P25.indexOf(ch === 'J' ? 'I' : ch);
   const num = (b, ch) => 25 * b + 1 + ((idx(ch) - idx(kw[b])) % 25 + 25) % 25;
   const fmt = n => n === 100 ? '00' : String(n).padStart(2, '0');
   const cells = [...L].map(ch => { const b = ri(r, 0, 3), k = fmt(num(b, ch)); return { c: k, k, a: ch, band: b }; });
@@ -425,12 +438,17 @@ const GEN = {
 };
 function generate(type, seed, o) {
   const r = rng(seed);
-  DIFF = o.diff || 'hard';
+  DIFF = o.diff || 'hard'; THEME = o.theme || 'any';
+  const cu = o.custom || {};
+  KWOVR = cu.kw ? lettersOf(norm(cu.kw), AZ) || null : null;
+  KEY2 = cu.key2 ? lettersOf(norm(cu.key2), AZ) || null : null;
+  CUSTOMQ = null;
+  if (cu.text && cu.text.trim()) { const es = type === 'xeno'; const t = cu.text.trim(); CUSTOMQ = { t, a: (cu.author || '').trim() || 'Unknown', n: lettersOf(norm(t, es), es ? ES : AZ).length }; }
   if (type === 'mix') type = pick(r, TYPES.map(t => t.id));
   const P = GEN[type](r, o); P.seed = seed; P.level = o.level; P.type = P.type || type;
   if (P.quote) P.quote = { t: P.quote.t, a: P.quote.a };
   return P;
 }
 
-G.CB = { hardness, AZ, ES, P25, BAC, rng, hash, norm, lettersOf, keyed, sq25, coord, portaEnc, baconCode, MORSE, TRIP, fmDecode, solveCrypta, EQ, prep, TYPES, generate, shuffle, pick };
+G.CB = { themeOf, hardness, AZ, ES, P25, BAC, rng, hash, norm, lettersOf, keyed, sq25, coord, portaEnc, baconCode, MORSE, TRIP, fmDecode, solveCrypta, EQ, prep, TYPES, generate, shuffle, pick };
 })(typeof window !== 'undefined' ? window : globalThis);

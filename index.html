@@ -4,6 +4,34 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Codebusters Practice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Atkinson+Hyperlegible+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a quiet practice room for serious kids — calm, exact, no noise.
+   IDEA: an intercept worksheet under a desk lamp: dark desk, gold lamp light on what matters.
+   PICTURE: the cipher itself, letter over square answer box, fills the first screen.
+   COLOUR and TYPE: near-black desk, warm off-white ink, one gold accent; Atkinson Hyperlegible + its Mono for ciphertext.
+   LAYOUT: thin bar, one control row, worksheet left with a pinned workspace (right on desktop, bottom drawer on phones). */
+:root{color-scheme:dark;--bg:#0f1013;--panel:#16171c;--panel2:#1d1f25;--line:#2c2f38;--ink:#ecebe6;--mute:#9c9ea8;--gold:#e8b931;--goldd:#3a2f10;--red:#ff7a7a;--ok:#7bd88f;--box:#262931;--boxtxt:#ffffff;--boxline:#4a4e5a;--faint:#7d8190;--scale:1}
+:root[data-theme=light]{color-scheme:light;--bg:#ffffff;--panel:#f5f6f8;--panel2:#eceef2;--line:#d3d7df;--ink:#16181d;--mute:#5b6070;--gold:#8a5d00;--goldd:#fdf0cc;--red:#c62828;--ok:#1d7a3a;--box:#ffffff;--boxtxt:#111318;--boxline:#9aa0ad;--faint:#8a8f9c}
+.sheet,.mbody,.tbody{zoom:var(--scale)}
+body.notimer .clock{display:none}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{font-weight:700;line-height:1.15;margin:0}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.mono{font-family:"Atkinson Hyperlegible Mono",ui-monospace,monospace}
+.wrap{max-width:1320px;margin:0 auto;padding:0 max(3vw,12px)}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.btn{min-height:42px;padding:0 16px;border:1px solid var(--line);background:var(--panel2);border-radius:2px;font-weight:700}
+.btn:hover{border-color:var(--mute)}
+.btn.pri{background:var(--gold);border-color:var(--gold);color:var(--bg)}
+.btn:disabled{opacity:.4;cursor:default}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0f1013">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -74,7 +102,7 @@ body.optsHidden .ctrl{padding:10px 0;flex-wrap:nowrap}body.optsHidden #cipherSel
   <div class="brand"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="1" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6 9h4M12 9h8M6 13h7M15 13h5M6 17h10" stroke="currentColor" stroke-width="2"/></svg>Codebusters Practice</div>
   <span class="combo" title="Solves in a row with no hints or revealed solutions">Combo <b id="combo">0</b> <span id="comboBest"></span></span>
   <button class="setb" id="setBtn" aria-label="Settings" title="Settings"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
-  <nav class="tabs" role="tablist"><button role="tab" aria-selected="true" data-tab="practice">Practice</button><button role="tab" aria-selected="false" data-tab="manual">Manual</button></nav>
+  <nav class="tabs" role="tablist"><button role="tab" aria-selected="true" data-tab="practice">Practice</button><button role="tab" aria-selected="false" data-tab="manual">Manual</button><button role="tab" aria-selected="false" data-tab="generate">Generate</button></nav>
 </div></header>
 <div class="setp" id="setPanel" hidden role="dialog" aria-label="Settings">
   <h3>Settings <button class="xbtn" id="setClose" aria-label="Close settings">×</button></h3>
@@ -284,12 +312,154 @@ table.pt{border-collapse:collapse;width:100%;margin:8px 0;font-size:15px}
 <section class="view wrap" id="v-manual" hidden>
   <div class="man"><nav class="mnav" id="mnav" aria-label="Manual sections"></nav><div class="mbody" id="mbody"></div></div>
 </section>
+<style>
+.gwrap{padding:18px 0 40px;max-width:1100px}
+.gwrap h2{font-size:30px}
+.glead{color:var(--mute);margin:4px 0 16px;max-width:70ch}
+.ggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:10px 16px;margin-bottom:12px}
+.gwrap label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mute)}
+.gwrap input:not([type=checkbox]),.gwrap select,.gwrap textarea{min-height:40px;border:1px solid var(--line);border-radius:2px;background:var(--panel2);color:var(--ink);padding:0 10px;font-size:16px}
+.gwrap textarea{padding:8px 10px;resize:vertical;font-family:inherit}
+.gwrap textarea.mono{font-family:"Atkinson Hyperlegible Mono",monospace}
+.gwrap input[type=checkbox]{width:20px;height:20px;accent-color:var(--gold)}
+.gchk,.gwrap label.gchk{flex-direction:row;align-items:center;gap:8px;color:var(--ink);font-size:15px}
+.gbox{border:1px solid var(--line);background:var(--panel);padding:14px 16px;margin-bottom:14px}
+.gbox h3{font-size:18px;color:var(--gold);margin-bottom:10px}
+.grow{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.gq{border:1px solid var(--line);background:var(--panel2);margin-bottom:6px}
+.gqh{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;padding:6px 8px}
+.gqh select{min-height:36px!important}
+.gn{width:28px;text-align:center;font-weight:700;color:var(--gold)}
+.gpts{flex-direction:row!important;align-items:center;gap:6px!important}
+.gpts input{width:80px;min-height:36px!important}
+.gsp{flex:1}
+.gib{border:1px solid var(--line);background:var(--panel);min-width:36px;min-height:36px;padding:0 10px;border-radius:2px;color:var(--ink)}
+.gmore{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:10px 14px;padding:8px 12px 12px;border-top:1px solid var(--line)}
+.gfull{grid-column:1/-1}
+.gnote{color:var(--mute);font-size:14px;margin:0}
+.gbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.gmsg{color:var(--red);font-weight:700}
+@media(max-width:600px){.gsp{display:none}.gqh select{flex:1 1 140px}}
+/* test paper */
+#printArea{padding:0 0 60px;--pz:1}
+.tprev{zoom:var(--pz);display:flex;flex-direction:column;align-items:center;gap:18px}
+.tpage{width:8.5in;height:11in;background:#fff;color:#000;position:relative;box-shadow:0 4px 18px rgba(0,0,0,.45);overflow:hidden;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-size:13px;line-height:1.45}
+.tpaper{position:absolute;left:.3in;right:.3in;top:.45in;bottom:.6in;overflow:hidden;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-size:13px;line-height:1.45;color:#000}
+.tmeas{position:absolute;left:-20000px;top:0;width:7.9in;bottom:auto;visibility:hidden}
+.tft-pg{position:absolute;right:.3in;bottom:.35in;font-size:11px}
+.thd{display:grid;grid-template-columns:1fr auto 1fr;font-size:13px;margin-bottom:22px}
+.thd span:last-child{text-align:right}
+.th1{font-weight:400;font-size:44px;text-align:center;margin:.3in 0 .25in;line-height:1.1}
+.th2{font-weight:400;font-size:30px;margin:14px 0 10px}
+.tcov{margin:10px 0}.tline{border-bottom:1px solid #000;height:33px}
+.tsch{display:flex;align-items:flex-end;gap:6px;margin-top:12px}.tline2{flex:1;border-bottom:1px solid #000;height:20px}
+.tsc{width:100%;border-collapse:collapse;margin-top:16px;font-size:12px}
+.tsc th,.tsc td{border:1px solid #000;text-align:center;padding:0 4px;height:var(--rh,18px);line-height:1.1}
+.tsc tr.tbon th{text-align:left;padding:6px 8px}
+.tq{border-top:1px solid #999;padding:6px 0 14px}
+.tqh{margin-bottom:12px}
+.tcw,.tq code{font-family:"Courier New",Courier,monospace;font-weight:700}
+.tct{font-family:"Courier New",Courier,monospace;font-weight:700;font-size:15px;letter-spacing:.02em;margin-bottom:52px;white-space:pre-wrap}
+.tft{border-collapse:collapse;font-family:"Courier New",Courier,monospace;font-size:11px;margin:6px 0}
+.tft th,.tft td{border:1px solid #000;width:24px;height:22px;text-align:center;padding:0}
+.tft th{font-weight:700}
+.tft th.tl{width:86px;padding:0 3px}
+.tft th.tk{font-size:15px}
+.tft td.tf{color:#666}
+.tft td.tm{font-size:9px;line-height:1.05;height:34px}
+.tfr th.tl{width:86px}.tfr td{width:28px}
+.tdg td,.tdg th{width:34px}
+.thp th,.thp td{width:28px;height:24px}
+.tbx{display:flex;flex-wrap:wrap;gap:14px 12px;margin:4px 0 14px}
+.tbg{border-collapse:collapse;font-family:"Courier New",Courier,monospace;font-size:11px}
+.tbg td{border:1px solid #000;width:18px;height:22px;text-align:center;padding:0}
+.tbg.w2 td{width:26px}
+.tbg td.tb{height:30px}
+.tfm{border-collapse:collapse;font-family:"Courier New",Courier,monospace;margin:0 0 14px}
+.tfm td{border:1px solid #000;width:14px;height:20px;text-align:center;padding:0;font-size:12px}
+.tfm td.tt{font-weight:700;font-size:13px}
+.teq{font-family:"Courier New",Courier,monospace;font-weight:700;font-size:22px;line-height:1.5;display:inline-block;margin:4px 0 14px;letter-spacing:.12em}
+.teq .u{border-bottom:2px solid #000}
+.tside{display:flex;gap:30px;margin-top:4px}.tside b{display:block;margin-bottom:4px}
+.tpg{border-collapse:collapse;font-family:"Courier New",Courier,monospace}
+.tpg th,.tpg td{border:1px solid #000;width:30px;height:30px;text-align:center}
+.tkwl{margin:-20px 0 12px;font-weight:700}.tkwl span{display:inline-block;width:2.5in;border-bottom:1px solid #000;height:14px}
+.tref-h{margin:0 0 12px}
+.trt{border-collapse:collapse;font-family:"Courier New",Courier,monospace;font-size:10.5px;margin:0 auto 14px}
+.trt th,.trt td{border:1px solid #000;width:19px;height:15.5px;text-align:center;padding:0}
+.trt th{font-weight:700}
+.trs{border-collapse:collapse;font-family:"Courier New",Courier,monospace;font-size:10.5px;margin:0 auto 12px}
+.trs th,.trs td{border:1px solid #000;min-width:20px;height:16px;text-align:center;padding:0 1px}
+.trn td{min-width:22px}
+.trp th:first-child{padding:0 4px}
+.tbac{display:flex;gap:14px;justify-content:center;font-family:"Courier New",Courier,monospace;font-size:10.5px}
+.tbac table{border-collapse:collapse}.tbac th,.tbac td{border:1px solid #000;padding:1px 10px;height:16px}.tbac td{text-align:center;min-width:28px}
+.tfq{display:flex;gap:42px;font-family:"Courier New",Courier,monospace;font-size:11px;color:#333;margin-left:.5in;line-height:1.7}
+.tsmall{font-size:12.5px;line-height:1.6;margin:12px 0}
+.tmc{display:flex;gap:16px;justify-content:space-between;margin-bottom:14px;align-items:flex-start;font-size:11px}
+.tmc table{border-collapse:collapse;width:1.28in}.tmc td{border:1px solid #000;height:18px;padding:0 4px}
+.tmc td.c{text-align:right;width:28px}
+.tmi{gap:6px;justify-content:flex-start}.tmi table{width:auto}.tmi td.r{text-align:right;min-width:44px}.tmi td.c{text-align:left;width:14px}
+.tka{margin-bottom:10px;font-size:13px}.tkt{color:#555}.tak{color:#333;font-size:12px;margin-top:2px}
+@media print{
+  @page{size:letter;margin:0}
+  html,body{background:#fff!important;padding:0!important;margin:0!important}
+  body>*{display:none!important}
+  body>#printArea{display:block!important;padding:0}
+  .tprev{zoom:1!important;gap:0;display:block}
+  .tpage{box-shadow:none;break-after:page;page-break-after:always;margin:0}
+  .tpage:last-child{break-after:auto;page-break-after:auto}
+}
+</style>
+<section class="view wrap" id="v-generate" hidden>
+ <div class="gwrap">
+  <h2>Generate a test</h2>
+  <p class="glead">Build a printable Codebusters test with a cover sheet, reference tables, the questions and an answer key. Print it or save it as a PDF.</p>
+  <div class="gbox"><h3>Test</h3>
+   <div class="ggrid">
+    <label class="gfull">Title<input id="gTitle"></label>
+    <label>Page header<input id="gShort"></label>
+    <label>Level<select id="gLevel"><option value="regional">Regional</option><option value="state">State / Nationals</option></select></label>
+    <label>Difficulty<select id="gDiff"><option value="standard">Standard</option><option value="hard">Hard</option><option value="expert">Expert</option></select></label>
+    <label>Quote theme<select id="gTheme"></select></label>
+    <label>Quote length<select id="gLen"><option value="any">Any</option><option value="short">Short</option><option value="medium">Medium</option><option value="long">Long</option></select></label>
+    <label>"School:" line on pages<select id="gSchool"><option value="alternate">Every other page</option><option value="every">Every page</option><option value="none">None</option></select></label>
+   </div>
+   <div class="grow"><label class="gchk"><input type="checkbox" id="gCover"> Cover page with scoring table</label><label class="gchk"><input type="checkbox" id="gKey"> Answer key at the end</label></div>
+  </div>
+  <div class="gbox"><h3>Reference pages</h3>
+   <div class="grow">
+    <label class="gchk"><input type="checkbox" data-ref="tabula"> Alphabet table (A–Z square)</label>
+    <label class="gchk"><input type="checkbox" data-ref="numbers"> Letter numbers, Atbash, inverses</label>
+    <label class="gchk"><input type="checkbox" data-ref="bacon"> Baconian table</label>
+    <label class="gchk"><input type="checkbox" data-ref="freq"> English & Spanish frequencies</label>
+    <label class="gchk"><input type="checkbox" data-ref="morse"> Morse code</label>
+    <label class="gchk"><input type="checkbox" data-ref="porta"> Porta table</label>
+   </div>
+  </div>
+  <div class="gbox"><h3>Questions <span id="gTotal" style="color:var(--mute);font-weight:400;font-size:14px;margin-left:8px"></span></h3>
+   <div class="grow" style="margin-bottom:10px">
+    <span class="gnote">Presets:</span>
+    <button class="btn" data-preset="regional">Regional</button><button class="btn" data-preset="state">State</button><button class="btn" data-preset="quick">Quick 6</button><button class="btn" data-preset="intro">Beginner</button>
+    <span style="display:flex;gap:6px;align-items:center"><input id="gRandN" type="number" value="12" min="1" max="40" style="width:70px" aria-label="How many random questions"><button class="btn" data-preset="random">Random</button></span>
+    <button class="btn" data-preset="clear">Clear</button>
+   </div>
+   <div id="gList"></div>
+   <div class="gbar"><select id="gAddType" aria-label="Cipher to add"></select><button class="btn" id="gAdd">+ Add question</button></div>
+   <p class="gnote" style="margin-top:8px">Tap Customize on any question to type your own plaintext, author or keyword, or extra question text. Pick "Custom" to write a question from scratch.</p>
+  </div>
+  <div class="gbar"><button class="btn pri" id="gGo">Generate test</button><button class="btn" id="gPrint" disabled>Print / Save as PDF</button><span class="gmsg" id="gMsg"></span></div>
+  <p class="gnote" id="gPrev" hidden style="margin-top:8px"><span id="gInfo"></span>. Generate again for new quotes and keys. In the print window, choose <b>Save as PDF</b> and turn off headers and footers.</p>
+ </div>
+</section>
 </main>
+<div id="printArea" style="display:none"></div>
 
-<script src="data.js?v=12"></script>
-<script src="cipher.js?v=12"></script>
-<script src="manual.js?v=12"></script>
-<script src="app.js?v=12"></script>
+<script src="data.js?v=13"></script>
+<script src="cipher.js?v=13"></script>
+<script src="manual.js?v=13"></script>
+<script src="app.js?v=13"></script>
+<script src="generate.js?v=13"></script>
 <script>
 if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
   addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
