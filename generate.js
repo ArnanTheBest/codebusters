@@ -127,7 +127,7 @@ function init() {
     }
     if (b.id === 'gAdd') { const t = $('#gAddType').value; G.qs.push(newQ(t, ALPHAS[t] ? ALPHAS[t][0] : 'random')); renderEditor(); save(); return; }
     if (b.id === 'gGo') { build(); return; }
-    if (b.id === 'gPrint' || b.id === 'gPrint2') { if (!LAST) build(); printTest(); return; }
+    if (b.id === 'gPrint' || b.id === 'gPrint2') { if (LAST) printTest(); return; }
   });
 }
 
@@ -200,10 +200,10 @@ function questionBody(q, P) {
     else body = cline(wrapWords(P.cells.map(c => c.g.join('')), 50));
   } else if (t === 'frac') {
     lead = `Solve this quote${by(P)} which has been encoded using the Fractionated Morse cipher. ${infoSentences(P)}${extra}`;
-    const rows = []; for (let i = 0; i < P.cells.length; i += 16) rows.push(P.cells.slice(i, i + 16));
-    body = rows.map(r => `<table class="tfm"><tr>${r.map(c => `<td colspan="3" class="tt">${esc(c.c)}</td>`).join('')}</tr><tr>${r.map(() => '<td></td><td></td><td></td>').join('')}</tr><tr>${r.map(() => '<td></td><td></td><td></td>').join('')}</tr></table>`).join('') +
-      `<table class="tft tfr"><tr><th class="tl">Replacement</th>${CB.TRIP.slice(0, 13).map(() => '<td></td>').join('')}</tr><tr><th class="tl"></th>${CB.TRIP.slice(0, 13).map(x => `<td class="tm">${x.replace(/\./g, '●').replace(/-/g, '–').replace(/x/g, '×').split('').join('<br>')}</td>`).join('')}</tr></table>` +
-      `<table class="tft tfr"><tr><th class="tl">Replacement</th>${CB.TRIP.slice(13).map(() => '<td></td>').join('')}</tr><tr><th class="tl"></th>${CB.TRIP.slice(13).map(x => `<td class="tm">${x.replace(/\./g, '●').replace(/-/g, '–').replace(/x/g, '×').split('').join('<br>')}</td>`).join('')}</tr></table>`;
+    const sym = ch => ch === '.' ? '●' : ch === '-' ? '–' : '×';
+    const rows = []; for (let i = 0; i < P.cells.length; i += 15) rows.push(P.cells.slice(i, i + 15));
+    body = rows.map(r => `<table class="tfm"><tr><th>Cipher</th>${r.map(c => `<td colspan="3" class="tt">${esc(c.c)}</td>`).join('')}</tr><tr><th>Morse</th>${r.map(() => '<td class="m"></td><td class="m"></td><td class="m"></td>').join('')}</tr><tr class="pl"><th>Plain</th>${r.map(() => '<td></td><td></td><td></td>').join('')}</tr></table>`).join('') +
+      `<table class="tfk"><tr><th>Replacement</th>${CB.TRIP.map(() => '<td class="rp"></td>').join('')}</tr>${[0, 1, 2].map(k => `<tr><th></th>${CB.TRIP.map(x => `<td>${sym(x[k])}</td>`).join('')}</tr>`).join('')}</table>`;
   } else if (t === 'crypta') {
     lead = `Solve this cryptarithm in base 10. Each letter stands for a different digit, and no number starts with 0. Then use your digits to decode the phrase below.${extra}`;
     const w = Math.max(...P.lines.map(l => l.length));
@@ -317,7 +317,8 @@ function coverPage(items) {
 const refPagesExist = () => Object.values(G.ref).some(Boolean);
 function build() {
   const btn = $('#gGo'); btn.disabled = true; btn.textContent = 'Generating…';
-  setTimeout(() => { try { buildNow(); } finally { btn.disabled = false; btn.textContent = 'Generate test'; } }, 20);
+  const go = () => { try { buildNow(); } finally { btn.disabled = false; btn.textContent = 'Generate test'; } };
+  const fr = document.fonts && document.fonts.ready; setTimeout(() => fr ? fr.then(go, go) : go(), 20);
 }
 function buildNow() {
   if (!G.qs.length) { $('#gMsg').textContent = 'Add at least one question first.'; return; }
@@ -340,52 +341,87 @@ function buildNow() {
     if (q.type === 'custom') { lead = esc(q.qtext || 'Solve this.'); body = cline((q.body || '').split('\n').flatMap(l => wrapWords(l.split(/\s+/).filter(Boolean), 54))); }
     else ({ lead, body } = questionBody(q, P));
     const head = q.type === 'timed' ? `Timed Question <b>[${q.pts} points]</b> ${lead}` : `${label}) <b>[${q.pts} points]</b> ${lead}`;
-    return `<div class="tq"><div class="tqh">${head}</div>${body}</div>`;
+    return `<div class="tq" data-label="${q.type === 'timed' ? 'Timed Question' : label + ')'}"><div class="tqh">${head}</div>${body}</div>`;
   });
-  // measure
-  const meas = document.createElement('div'); meas.className = 'tpaper tmeas'; document.body.appendChild(meas);
-  const AVAIL = 9.05 * 96;
-  const hs = blocks.map(b => { meas.innerHTML = b; return meas.firstElementChild.getBoundingClientRect().height; });
-  meas.remove();
-  // pack: timed alone on its own page (like real tests), others greedily
-  const qpages = []; let cur = [], h = 0;
-  blocks.forEach((b, i) => {
-    const isTimed = items[i].q.type === 'timed';
-    if (isTimed) { if (cur.length) qpages.push(cur); qpages.push([b]); cur = []; h = 0; return; }
-    if (cur.length && h + hs[i] > AVAIL) { qpages.push(cur); cur = []; h = 0; }
-    cur.push(b); h += hs[i];
-  });
-  if (cur.length) qpages.push(cur);
-  const pages = [];
-  if (G.cover) pages.push({ kind: 'cover', html: coverPage(items) });
-  for (const r of refPages()) pages.push({ kind: 'ref', html: r });
-  for (const qp of qpages) pages.push({ kind: 'q', html: qp.join('') });
+  const pa = $('#printArea');
+  pa.style.display = '';
+  pa.innerHTML = '<div class="tscale"><div class="tprev"></div></div>';
+  const prev = pa.querySelector('.tprev');
+  const mk = h => { const d = document.createElement('div'); d.innerHTML = h.trim(); return [...d.children]; };
+  // flows: [{kind, nodes, own}]  own = start on a fresh page
+  const flows = [];
+  if (G.cover) flows.push({ kind: 'cover', nodes: [wrapFlow(coverPage(items))], own: true });
+  for (const r of refPages()) flows.push({ kind: 'ref', nodes: [wrapFlow(r)], own: true });
+  blocks.forEach((b, i) => flows.push({ kind: 'q', nodes: mk(b), own: items[i].q.type === 'timed', alone: items[i].q.type === 'timed' }));
   if (G.key) {
     const kb = items.map(({ q, P, label }) => `<div class="tka"><b>${q.type === 'timed' ? 'Timed' : label + ')'}</b> <span class="tkt">${esc(q.type === 'custom' ? 'Custom' : P.name)}${P && P.alphaKind && P.alphaKind !== 'random' ? ' (' + P.alphaKind + ')' : ''}</span><div>${answerOf(q, P)}</div></div>`);
-    const meas2 = document.createElement('div'); meas2.className = 'tpaper tmeas'; document.body.appendChild(meas2);
-    const kh = kb.map(b => { meas2.innerHTML = b; return meas2.firstElementChild.getBoundingClientRect().height + 10; });
-    meas2.remove();
-    let kc = [], kh0 = 40;
-    kb.forEach((b, i) => { if (kc.length && kh0 + kh[i] > AVAIL) { pages.push({ kind: 'key', html: kc.join('') }); kc = []; kh0 = 40; } kc.push((kc.length || pages.filter(p => p.kind === 'key').length ? '' : '<h2 class="th2">Answer Key</h2>') + b); kh0 += kh[i]; });
-    if (kc.length) pages.push({ kind: 'key', html: kc.join('') });
+    flows.push({ kind: 'key', nodes: mk('<h2 class="th2">Answer Key</h2>' + kb.join('')), own: true });
   }
-  const N = pages.length; let qp = 0;
-  const html = pages.map((p, i) => {
+  let qp = 0, paper = null, kindNow = null, forceNew = false;
+  const pages = [];
+  const newPage = kind => {
+    const sec = document.createElement('section'); sec.className = 'tpage';
     let head = '';
-    if (p.kind === 'q' || p.kind === 'key') {
+    if (kind === 'q' || kind === 'key') {
       qp++;
       const sch = G.school === 'every' || (G.school === 'alternate' && qp % 2 === 0);
-      head = `<div class="thd"><span></span><span>${esc(G.short)}${p.kind === 'key' ? ' — Answer Key' : ''}</span><span>${sch && p.kind === 'q' ? 'School:__________' : ''}</span></div>`;
+      head = `<div class="thd"><span></span><span>${esc(G.short)}${kind === 'key' ? ' — Answer Key' : ''}</span><span>${sch && kind === 'q' ? 'School:__________' : ''}</span></div>`;
     }
-    return `<section class="tpage"><div class="tpaper">${head}${p.html}</div><div class="tft-pg">Page ${i + 1} of ${N}</div></section>`;
-  }).join('');
-  const pa = $('#printArea');
-  pa.innerHTML = `<div class="tprev">${html}</div>`;
+    sec.innerHTML = `<div class="tpaper">${head}</div><div class="tft-pg"></div>`;
+    prev.appendChild(sec); pages.push(sec); kindNow = kind;
+    paper = sec.firstElementChild; paper._n = paper.children.length; return paper;
+  };
+  const fits = p => p.scrollHeight <= p.clientHeight + 1;
+  const contentCount = p => p.children.length - p._n;
+  // move the last piece of `node` into `cont`; returns false if nothing more can move
+  function takeLast(node, cont) {
+    const minKeep = node.classList.contains('tq') ? 2 : 1;
+    const kids = [...node.children];
+    const at = () => cont.children[cont._h || 0] || null;
+    if (kids.length > minKeep) { cont.insertBefore(kids[kids.length - 1], at()); return true; }
+    const last = kids[kids.length - 1];
+    if (last && last.children.length > 1 && /\b(tbx|tflow|tmc|tfq|tbac)\b/.test(last.className) === false && last.tagName !== 'TABLE') return false;
+    if (last && last.tagName === 'TABLE' && last.rows.length > 3 && !last.classList.contains('tfm')) {
+      let t = at(); if (!t || t._split !== last) { t = last.cloneNode(false); t._split = last; t.appendChild(document.createElement('tbody')); cont.insertBefore(t, at()); const hr = last.rows[0].cloneNode(true); t.tBodies[0].appendChild(hr); }
+      const r = last.rows[last.rows.length - 1]; t.tBodies[0].insertBefore(r, t.rows[1] || null); return true;
+    }
+    if (last && last.children.length > 1) {
+      let t = at(); if (!t || t._split !== last) { t = last.cloneNode(false); t._split = last; cont.insertBefore(t, at()); }
+      t.insertBefore(last.lastElementChild, t.firstChild); return true;
+    }
+    return false;
+  }
+  function place(node, kind, own) {
+    if (!paper || own || kind !== kindNow || forceNew) { newPage(kind); forceNew = false; }
+    paper.appendChild(node);
+    if (fits(paper)) return;
+    if (contentCount(paper) > 1) { node.remove(); newPage(kind); paper.appendChild(node); if (fits(paper)) return; }
+    // too tall for an empty page: split it
+    const cont = node.cloneNode(false); cont._h = 0;
+    if (node.classList.contains('tq')) { const h = document.createElement('div'); h.className = 'tqh'; h.innerHTML = `<i>${esc(node.dataset.label)} (continued)</i>`; cont.appendChild(h); cont._h = 1; }
+    let guard = 0;
+    while (!fits(paper) && guard++ < 400) if (!takeLast(node, cont)) break;
+    if (cont.children.length > (cont._h || 0)) place(cont, kind, true);
+  }
+  for (const f of flows) {
+    f.nodes.forEach((n, i) => {
+      if (f.kind !== 'q' && n.classList.contains('tflow')) { place(n, f.kind, f.own && i === 0); return; }
+      place(n, f.kind, f.own && i === 0);
+    });
+    if (f.alone) forceNew = true;
+  }
+  const N = pages.length;
+  pages.forEach((sec, i) => { sec.querySelector('.tft-pg').textContent = `Page ${i + 1} of ${N}`; });
   $('#gPrev').hidden = false; $('#gPrint').disabled = false;
-  $('#gInfo').textContent = N + ' pages · ' + items.length + ' questions' + (G.key ? ' · answer key on the last page' + (pages.filter(p => p.kind === 'key').length > 1 ? 's' : '') : '');
+  $('#gInfo').textContent = N + ' pages · ' + items.length + ' questions';
   fitPreview(); pa.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
-function fitPreview() { const pa = $('#printArea'); if (!pa) return; const w = Math.min(1, (pa.clientWidth - 8) / 816); pa.style.setProperty('--pz', w > 0 ? w : 1); }
+function wrapFlow(h) { const d = document.createElement('div'); d.className = 'tflow'; d.innerHTML = h; return d; }
+function fitPreview() {
+  const pa = $('#printArea'); if (!pa) return; const sc = pa.querySelector('.tscale'), pv = pa.querySelector('.tprev'); if (!sc) return;
+  const z = Math.min(1, Math.max(0.2, (pa.clientWidth - 8) / 816));
+  pv.style.transform = z < 1 ? `scale(${z})` : ''; sc.style.width = (816 * z) + 'px'; sc.style.height = (pv.scrollHeight * z) + 'px';
+}
 addEventListener('resize', fitPreview);
 function printTest() {
   try { window.print(); }

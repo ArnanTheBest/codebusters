@@ -342,17 +342,17 @@ table.pt{border-collapse:collapse;width:100%;margin:8px 0;font-size:15px}
 @media(max-width:600px){.gsp{display:none}.gqh select{flex:1 1 140px}}
 /* test paper */
 #printArea{padding:0 0 60px;--pz:1}
-.tprev{zoom:var(--pz);display:flex;flex-direction:column;align-items:center;gap:18px}
-.tpage{width:8.5in;height:11in;background:#fff;color:#000;position:relative;box-shadow:0 4px 18px rgba(0,0,0,.45);overflow:hidden;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-size:13px;line-height:1.45}
+.tscale{margin:0 auto;overflow:hidden}
+.tprev{width:8.5in;transform-origin:0 0;display:flex;flex-direction:column;gap:18px}
+.tpage{-webkit-print-color-adjust:exact;print-color-adjust:exact;width:8.5in;height:11in;background:#fff;color:#000;position:relative;box-shadow:0 4px 18px rgba(0,0,0,.45);overflow:hidden;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-size:13px;line-height:1.45}
 .tpaper{position:absolute;left:.3in;right:.3in;top:.45in;bottom:.6in;overflow:hidden;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-size:13px;line-height:1.45;color:#000}
-.tmeas{position:absolute;left:-20000px;top:0;width:7.9in;bottom:auto;visibility:hidden}
 .tft-pg{position:absolute;right:.3in;bottom:.35in;font-size:11px}
 .thd{display:grid;grid-template-columns:1fr auto 1fr;font-size:13px;margin-bottom:22px}
 .thd span:last-child{text-align:right}
 .th1{font-weight:400;font-size:44px;text-align:center;margin:.3in 0 .25in;line-height:1.1}
 .th2{font-weight:400;font-size:30px;margin:14px 0 10px}
-.tcov{margin:10px 0}.tline{border-bottom:1px solid #000;height:33px}
-.tsch{display:flex;align-items:flex-end;gap:6px;margin-top:12px}.tline2{flex:1;border-bottom:1px solid #000;height:20px}
+.tcov{margin:10px 0}.tline{border-bottom:1.5px solid #000;height:33px}
+.tsch{display:flex;align-items:flex-end;gap:6px;margin-top:12px}.tline2{flex:1;border-bottom:1.5px solid #000;height:20px}
 .tsc{width:100%;border-collapse:collapse;margin-top:16px;font-size:12px}
 .tsc th,.tsc td{border:1px solid #000;text-align:center;padding:0 4px;height:var(--rh,18px);line-height:1.1}
 .tsc tr.tbon th{text-align:left;padding:6px 8px}
@@ -375,9 +375,18 @@ table.pt{border-collapse:collapse;width:100%;margin:8px 0;font-size:15px}
 .tbg td{border:1px solid #000;width:18px;height:22px;text-align:center;padding:0}
 .tbg.w2 td{width:26px}
 .tbg td.tb{height:30px}
-.tfm{border-collapse:collapse;font-family:"Courier New",Courier,monospace;margin:0 0 14px}
+.tfm{border-collapse:collapse;font-family:"Courier New",Courier,monospace;margin:0 0 12px}
+.tfm th{font:700 10px Helvetica,Arial,sans-serif;text-align:right;padding:0 5px 0 0;border:none;width:44px}
 .tfm td{border:1px solid #000;width:14px;height:20px;text-align:center;padding:0;font-size:12px}
-.tfm td.tt{font-weight:700;font-size:13px}
+.tfm td.tt{font-weight:700;font-size:14px;height:22px}
+.tfm td.m{height:22px}
+.tfm tr.pl td{border-left:1px dotted #999;border-right:1px dotted #999;height:26px}
+.tfm tr.pl td:nth-child(2),.tfm tr.pl td:last-child{border-left:1px solid #000}
+.tfm tr.pl td:last-child{border-right:1px solid #000;border-left:1px dotted #999}
+.tfk{border-collapse:collapse;margin:8px 0 4px;font-family:Arial,Helvetica,sans-serif}
+.tfk th{font-size:10px;font-weight:700;text-align:right;padding:0 5px 0 0;width:44px}
+.tfk td{border:1px solid #000;width:22px;height:14px;text-align:center;padding:0;font-size:11px;line-height:1}
+.tfk td.rp{height:26px}
 .teq{font-family:"Courier New",Courier,monospace;font-weight:700;font-size:22px;line-height:1.5;display:inline-block;margin:4px 0 14px;letter-spacing:.12em}
 .teq .u{border-bottom:2px solid #000}
 .tside{display:flex;gap:30px;margin-top:4px}.tside b{display:block;margin-bottom:4px}
@@ -406,7 +415,8 @@ table.pt{border-collapse:collapse;width:100%;margin:8px 0;font-size:15px}
   html,body{background:#fff!important;padding:0!important;margin:0!important}
   body>*{display:none!important}
   body>#printArea{display:block!important;padding:0}
-  .tprev{zoom:1!important;gap:0;display:block}
+  .tscale{width:auto!important;height:auto!important;overflow:visible!important}
+  .tprev{transform:none!important;gap:0;display:block}
   .tpage{box-shadow:none;break-after:page;page-break-after:always;margin:0}
   .tpage:last-child{break-after:auto;page-break-after:auto}
 }
@@ -455,11 +465,11 @@ table.pt{border-collapse:collapse;width:100%;margin:8px 0;font-size:15px}
 </main>
 <div id="printArea" style="display:none"></div>
 
-<script src="data.js?v=13"></script>
-<script src="cipher.js?v=13"></script>
-<script src="manual.js?v=13"></script>
-<script src="app.js?v=13"></script>
-<script src="generate.js?v=13"></script>
+<script src="data.js?v=14"></script>
+<script src="cipher.js?v=14"></script>
+<script src="manual.js?v=14"></script>
+<script src="app.js?v=14"></script>
+<script src="generate.js?v=14"></script>
 <script>
 if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
   addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
