@@ -201,15 +201,13 @@ function questionBody(q, P) {
   } else if (t === 'frac') {
     lead = `Solve this quote${by(P)} which has been encoded using the Fractionated Morse cipher. ${infoSentences(P)}${extra}`;
     const sym = ch => ch === '.' ? '●' : ch === '-' ? '–' : '×';
-    const rows = []; for (let i = 0; i < P.cells.length; i += 15) rows.push(P.cells.slice(i, i + 15));
-    body = rows.map(r => `<table class="tfm"><tr><th>Cipher</th>${r.map(c => `<td colspan="3" class="tt">${esc(c.c)}</td>`).join('')}</tr><tr><th>Morse</th>${r.map(() => '<td class="m"></td><td class="m"></td><td class="m"></td>').join('')}</tr><tr class="pl"><th>Plain</th>${r.map(() => '<td></td><td></td><td></td>').join('')}</tr></table>`).join('') +
+    body = cline(P.cells.map(c => c.c).join('').match(/.{1,50}/g)) +
       `<table class="tfk"><tr><th>Replacement</th>${CB.TRIP.map(() => '<td class="rp"></td>').join('')}</tr>${[0, 1, 2].map(k => `<tr><th></th>${CB.TRIP.map(x => `<td>${sym(x[k])}</td>`).join('')}</tr>`).join('')}</table>`;
   } else if (t === 'crypta') {
     lead = `Solve this cryptarithm in base 10. Each letter stands for a different digit, and no number starts with 0. Then use your digits to decode the phrase below.${extra}`;
     const w = Math.max(...P.lines.map(l => l.length));
     const pad = s => ' '.repeat(w - s.length) + s.split('').join(' ');
     body = `<div class="teq"><div>  ${esc(pad(P.lines[0]))}</div><div class="u">${P.op === '+' ? '+' : '−'} ${esc(pad(P.lines[1]))}</div><div>  ${esc(pad(P.lines[2]))}</div></div>` +
-      `<table class="tft tdg"><tr><th class="tl">Digit</th>${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => `<th>${d}</th>`).join('')}</tr><tr><th class="tl">Letter</th>${'<td></td>'.repeat(10)}</tr></table>` +
       boxes(P.words.map(wd => wd.map(c => c.c)));
   } else if (t === 'porta') {
     lead = `Decode this quote${by(P)} which has been encoded with the Porta cipher. ${infoSentences(P)}${extra}`;
