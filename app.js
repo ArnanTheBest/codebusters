@@ -353,6 +353,7 @@ document.addEventListener('input', e => {
 document.addEventListener('keydown', e => {
   const el = e.target;
   if (el.dataset && el.dataset.pos !== undefined && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); el.click(); return; }
+  if (P && el.id === 'kwIn' && e.key === 'Enter') { e.preventDefault(); check(); return; }
   if (!P || el.tagName !== 'INPUT' || !el.closest('#grid')) return;
   const list = gridInputs(), i = list.indexOf(el);
   if (e.key === 'Backspace' && !el.value && i > 0) { e.preventDefault(); list[i - 1].focus(); }
