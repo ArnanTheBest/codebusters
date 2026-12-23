@@ -371,7 +371,7 @@ document.addEventListener('focusin', e => {
 });
 document.addEventListener('click', e => {
   const b = e.target.closest('button,[data-pos],a[data-go]'); if (!b) return;
-  if (b.dataset.tab) { showTab(b.dataset.tab); return; }
+  if (b.dataset.tab) { const same = b.getAttribute('aria-selected') === 'true'; showTab(b.dataset.tab); if (!same) window.scrollTo({ top: 0 }); return; }
   if (false && b.dataset.div) { if (ST.div === b.dataset.div) return; persist(); P = null; ST.div = b.dataset.div; if (!typesFor(ST.div).some(t => t.id === ST.cur)) ST.cur = 'aristo'; openType(ST.cur); return; }
   if (b.dataset.l) { if (ST.opts.level === b.dataset.l) return; ST.opts.level = b.dataset.l; fresh(ST.cur); render(); persist(); return; }
   if (b.dataset.go) { e.preventDefault(); showTab('practice'); openType(b.dataset.go); window.scrollTo({ top: 0 }); return; }
@@ -555,10 +555,13 @@ applySettings();
 function showTab(id) {
   for (const b of $$('[data-tab]')) b.setAttribute('aria-selected', b.dataset.tab === id);
   $('#v-practice').hidden = id !== 'practice'; $('#v-manual').hidden = id !== 'manual'; $('#v-generate').hidden = id !== 'generate';
+  document.body.classList.toggle('inman', id === 'manual');
   if (window.cbGenShow) window.cbGenShow(id === 'generate');
   $('#tool').style.display = id === 'practice' ? '' : 'none';
   document.body.classList.toggle('dopen', id === 'practice' && $('#tool').classList.contains('open'));
   if (id === 'manual' && window.renderManual) { window.renderManual(); bankNote(); }
 }
+// The top bar sticks in the Manual; the section list and jump links need its current height.
+if (window.ResizeObserver) new ResizeObserver(() => document.documentElement.style.setProperty('--barh', $('.bar').offsetHeight + 'px')).observe($('.bar'));
 hudCombo(); openType(typesFor(ST.div).some(t => t.id === ST.cur) ? ST.cur : 'aristo'); loadOnline();
 }

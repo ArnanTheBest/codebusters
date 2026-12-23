@@ -96,6 +96,8 @@ body.optsHidden .ctrl{padding:10px 0;flex-wrap:nowrap}body.optsHidden #cipherSel
 .tabs{display:flex;gap:0}
 .tabs button{border:0;border-bottom:3px solid transparent;background:none;padding:0 14px;min-height:56px;font-weight:700;color:var(--mute)}
 .tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--gold)}
+/* Manual tab: keep the top bar in view while scrolling. app.js sets --barh to its height, which grows when it wraps on phones. */
+body.inman .bar{position:-webkit-sticky;position:sticky;top:0;z-index:20}
 @media(max-width:600px){.bar .wrap{gap:0 12px}.brand{font-size:17px}.tabs button{min-height:46px;padding:0 10px}.combo{order:2}}
 </style>
 <header class="bar"><div class="wrap">
@@ -282,13 +284,13 @@ body{padding-bottom:var(--dock,50px)}
 
 <style>
 .man{display:grid;grid-template-columns:220px minmax(0,1fr);gap:28px;padding:20px 0 60px}
-.mnav{position:sticky;top:12px;align-self:start;display:grid;gap:2px}
+.mnav{position:sticky;top:calc(var(--barh,57px) + 12px);align-self:start;display:grid;gap:2px}
 .mnav a{color:var(--mute);text-decoration:none;padding:6px 10px;border-left:2px solid var(--line)}
 .mnav a:hover{color:var(--ink);border-left-color:var(--gold)}
 .mbody{max-width:80ch}
 .mbody>h2{font-size:34px;margin-bottom:6px}
 .mbody .lead{color:var(--mute);font-size:17px;margin:0 0 20px}
-.msec{border-top:1px solid var(--line);padding:22px 0}
+.msec{border-top:1px solid var(--line);padding:22px 0;scroll-margin-top:var(--barh,57px)}
 .msec h2{font-size:28px}
 .msec h3{font-size:19px;color:var(--gold);margin:18px 0 6px}
 .msec h4{font-size:16px;margin:14px 0 4px}
@@ -307,6 +309,7 @@ table.pt{border-collapse:collapse;width:100%;margin:8px 0;font-size:15px}
 .note{font-size:13px;color:var(--mute)}
 .msec .btn{margin-top:10px}
 .mbody a{color:var(--gold)}
+@media(max-width:600px){.pt td.p{white-space:normal}.pt td.w{overflow-wrap:anywhere}}
 @media(max-width:800px){.man{grid-template-columns:minmax(0,1fr)}.mnav{position:static;display:flex;flex-wrap:wrap;gap:6px}.mnav a{border:1px solid var(--line);padding:6px 10px}}
 </style>
 <section class="view wrap" id="v-manual" hidden>
@@ -465,11 +468,11 @@ table.pt{border-collapse:collapse;width:100%;margin:8px 0;font-size:15px}
 </main>
 <div id="printArea" style="display:none"></div>
 
-<script src="data.js?v=16"></script>
-<script src="cipher.js?v=16"></script>
-<script src="manual.js?v=16"></script>
-<script src="app.js?v=16"></script>
-<script src="generate.js?v=16"></script>
+<script src="data.js?v=18"></script>
+<script src="cipher.js?v=18"></script>
+<script src="manual.js?v=18"></script>
+<script src="app.js?v=18"></script>
+<script src="generate.js?v=18"></script>
 <script>
 if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
   addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
