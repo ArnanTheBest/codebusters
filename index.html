@@ -97,7 +97,7 @@ body.optsHidden .ctrl{padding:10px 0;flex-wrap:nowrap}body.optsHidden #cipherSel
 .tabs button{border:0;border-bottom:3px solid transparent;background:none;padding:0 14px;min-height:56px;font-weight:700;color:var(--mute)}
 .tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--gold)}
 /* Manual tab: keep the top bar in view while scrolling. app.js sets --barh to its height, which grows when it wraps on phones. */
-body:has(#v-manual:not([hidden])) .bar{position:sticky;top:0;z-index:20}
+body.inman .bar{position:-webkit-sticky;position:sticky;top:0;z-index:20}
 @media(max-width:600px){.bar .wrap{gap:0 12px}.brand{font-size:17px}.tabs button{min-height:46px;padding:0 10px}.combo{order:2}}
 </style>
 <header class="bar"><div class="wrap">
@@ -309,6 +309,7 @@ table.pt{border-collapse:collapse;width:100%;margin:8px 0;font-size:15px}
 .note{font-size:13px;color:var(--mute)}
 .msec .btn{margin-top:10px}
 .mbody a{color:var(--gold)}
+@media(max-width:600px){.pt td.p{white-space:normal}.pt td.w{overflow-wrap:anywhere}}
 @media(max-width:800px){.man{grid-template-columns:minmax(0,1fr)}.mnav{position:static;display:flex;flex-wrap:wrap;gap:6px}.mnav a{border:1px solid var(--line);padding:6px 10px}}
 </style>
 <section class="view wrap" id="v-manual" hidden>
@@ -467,11 +468,11 @@ table.pt{border-collapse:collapse;width:100%;margin:8px 0;font-size:15px}
 </main>
 <div id="printArea" style="display:none"></div>
 
-<script src="data.js?v=17"></script>
-<script src="cipher.js?v=17"></script>
-<script src="manual.js?v=17"></script>
-<script src="app.js?v=17"></script>
-<script src="generate.js?v=17"></script>
+<script src="data.js?v=18"></script>
+<script src="cipher.js?v=18"></script>
+<script src="manual.js?v=18"></script>
+<script src="app.js?v=18"></script>
+<script src="generate.js?v=18"></script>
 <script>
 if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
   addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });

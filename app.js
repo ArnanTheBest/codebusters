@@ -555,6 +555,7 @@ applySettings();
 function showTab(id) {
   for (const b of $$('[data-tab]')) b.setAttribute('aria-selected', b.dataset.tab === id);
   $('#v-practice').hidden = id !== 'practice'; $('#v-manual').hidden = id !== 'manual'; $('#v-generate').hidden = id !== 'generate';
+  document.body.classList.toggle('inman', id === 'manual');
   if (window.cbGenShow) window.cbGenShow(id === 'generate');
   $('#tool').style.display = id === 'practice' ? '' : 'none';
   document.body.classList.toggle('dopen', id === 'practice' && $('#tool').classList.contains('open'));
