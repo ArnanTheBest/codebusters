@@ -555,13 +555,13 @@ applySettings();
 function showTab(id) {
   for (const b of $$('[data-tab]')) b.setAttribute('aria-selected', b.dataset.tab === id);
   $('#v-practice').hidden = id !== 'practice'; $('#v-manual').hidden = id !== 'manual'; $('#v-generate').hidden = id !== 'generate';
-  document.body.classList.toggle('inman', id === 'manual');
+  document.body.classList.toggle('stickbar', id !== 'practice');
   if (window.cbGenShow) window.cbGenShow(id === 'generate');
   $('#tool').style.display = id === 'practice' ? '' : 'none';
   document.body.classList.toggle('dopen', id === 'practice' && $('#tool').classList.contains('open'));
   if (id === 'manual' && window.renderManual) { window.renderManual(); bankNote(); }
 }
-// The top bar sticks in the Manual; the section list and jump links need its current height.
+// The top bar sticks in the Manual and Generate tabs; the section list and jump links need its current height.
 if (window.ResizeObserver) new ResizeObserver(() => document.documentElement.style.setProperty('--barh', $('.bar').offsetHeight + 'px')).observe($('.bar'));
 hudCombo(); openType(typesFor(ST.div).some(t => t.id === ST.cur) ? ST.cur : 'aristo'); loadOnline();
 }

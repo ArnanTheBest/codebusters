@@ -96,8 +96,8 @@ body.optsHidden .ctrl{padding:10px 0;flex-wrap:nowrap}body.optsHidden #cipherSel
 .tabs{display:flex;gap:0}
 .tabs button{border:0;border-bottom:3px solid transparent;background:none;padding:0 14px;min-height:56px;font-weight:700;color:var(--mute)}
 .tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--gold)}
-/* Manual tab: keep the top bar in view while scrolling. app.js sets --barh to its height, which grows when it wraps on phones. */
-body.inman .bar{position:-webkit-sticky;position:sticky;top:0;z-index:20}
+/* Manual and Generate tabs: keep the top bar in view while scrolling. app.js sets --barh to its height, which grows when it wraps on phones. */
+body.stickbar .bar{position:-webkit-sticky;position:sticky;top:0;z-index:20}
 @media(max-width:600px){.bar .wrap{gap:0 12px}.brand{font-size:17px}.tabs button{min-height:46px;padding:0 10px}.combo{order:2}}
 </style>
 <header class="bar"><div class="wrap">
@@ -345,6 +345,7 @@ table.pt{border-collapse:collapse;width:100%;margin:8px 0;font-size:15px}
 @media(max-width:600px){.gsp{display:none}.gqh select{flex:1 1 140px}}
 /* test paper */
 #printArea{padding:0 0 60px;--pz:1}
+#printArea{scroll-margin-top:var(--barh,57px)}
 .tscale{margin:0 auto;overflow:hidden}
 .tprev{width:8.5in;transform-origin:0 0;display:flex;flex-direction:column;gap:18px}
 .tpage{-webkit-print-color-adjust:exact;print-color-adjust:exact;width:8.5in;height:11in;background:#fff;color:#000;position:relative;box-shadow:0 4px 18px rgba(0,0,0,.45);overflow:hidden;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-size:13px;line-height:1.45}
@@ -468,11 +469,11 @@ table.pt{border-collapse:collapse;width:100%;margin:8px 0;font-size:15px}
 </main>
 <div id="printArea" style="display:none"></div>
 
-<script src="data.js?v=18"></script>
-<script src="cipher.js?v=18"></script>
-<script src="manual.js?v=18"></script>
-<script src="app.js?v=18"></script>
-<script src="generate.js?v=18"></script>
+<script src="data.js?v=19"></script>
+<script src="cipher.js?v=19"></script>
+<script src="manual.js?v=19"></script>
+<script src="app.js?v=19"></script>
+<script src="generate.js?v=19"></script>
 <script>
 if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
   addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
