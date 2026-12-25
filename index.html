@@ -178,6 +178,9 @@ body.stickbar .bar{position:-webkit-sticky;position:sticky;top:0;z-index:20}
 input.hue{flex:1;height:28px;-webkit-appearance:none;appearance:none;background:linear-gradient(90deg,hsl(0 80% 55%),hsl(60 80% 55%),hsl(120 80% 55%),hsl(180 80% 55%),hsl(240 80% 55%),hsl(300 80% 55%),hsl(359 80% 55%));border:1px solid var(--line);border-radius:2px}
 input.hue::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:30px;background:var(--ink);border:2px solid var(--bg)}
 input.hue::-moz-range-thumb{width:14px;height:28px;background:var(--ink);border:2px solid var(--bg);border-radius:0}
+.cell .cb{font:700 13px/1.3 "Atkinson Hyperlegible Mono",monospace;color:var(--ink)}
+.cell.crib .ct{background:var(--goldd);box-shadow:inset 0 -2px 0 var(--gold);align-self:stretch;text-align:center}
+.tbody .scroll{scroll-padding-left:90px}
 .cell .kk{font:400 12px/1.2 "Atkinson Hyperlegible Mono",monospace;color:var(--faint);min-height:14px;letter-spacing:.02em}
 .cell .ab{font:700 11px/1.3 "Atkinson Hyperlegible Mono",monospace;color:var(--gold);letter-spacing:.05em;min-height:14px}
 .cell input{width:34px;height:34px;padding:0;text-align:center;font:700 19px "Atkinson Hyperlegible Mono",monospace;border:1px solid var(--boxline);border-radius:0;background:var(--box);text-transform:uppercase;color:var(--boxtxt)}
@@ -379,6 +382,7 @@ table.pt{border-collapse:collapse;width:100%;margin:8px 0;font-size:15px}
 .tbg td{border:1px solid #000;width:18px;height:22px;text-align:center;padding:0}
 .tbg.w2 td{width:26px}
 .tbg td.tb{height:30px}
+.tbg td.tcr{background:#d9d9d9;font-weight:700}
 .tfm{border-collapse:collapse;font-family:"Courier New",Courier,monospace;margin:0 0 12px}
 .tfm th{font:700 10px Helvetica,Arial,sans-serif;text-align:right;padding:0 5px 0 0;border:none;width:44px}
 .tfm td{border:1px solid #000;width:14px;height:20px;text-align:center;padding:0;font-size:12px}
@@ -469,11 +473,11 @@ table.pt{border-collapse:collapse;width:100%;margin:8px 0;font-size:15px}
 </main>
 <div id="printArea" style="display:none"></div>
 
-<script src="data.js?v=19"></script>
-<script src="cipher.js?v=19"></script>
-<script src="manual.js?v=19"></script>
-<script src="app.js?v=19"></script>
-<script src="generate.js?v=19"></script>
+<script src="data.js?v=20"></script>
+<script src="cipher.js?v=20"></script>
+<script src="manual.js?v=20"></script>
+<script src="app.js?v=20"></script>
+<script src="generate.js?v=20"></script>
 <script>
 if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) {
   addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });

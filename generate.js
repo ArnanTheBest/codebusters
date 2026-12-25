@@ -149,7 +149,8 @@ function freqTable(P, alpha, kind) {
   return `<table class="tft">${kind === 'K2' ? rp + hdr + fr : hdr + fr + rp}</table>`;
 }
 function boxes(groups, opts = {}) {
-  return `<div class="tbx">${groups.map(g => `<table class="tbg${opts.wide ? ' w' + opts.wide : ''}"><tr>${g.map(t => `<td class="tt">${esc(t)}</td>`).join('')}</tr><tr>${g.map(() => '<td class="tb"></td>').join('')}</tr></table>`).join('')}</div>`;
+  let i = 0; const cb = opts.crib, inCrib = () => { const on = cb && i >= cb.at && i < cb.at + cb.n; i++; return on; };
+  return `<div class="tbx">${groups.map(g => `<table class="tbg${opts.wide ? ' w' + opts.wide : ''}"><tr>${g.map(t => `<td class="tt${inCrib() ? ' tcr' : ''}">${esc(t)}</td>`).join('')}</tr><tr>${g.map(() => '<td class="tb"></td>').join('')}</tr></table>`).join('')}</div>`;
 }
 function polyGrid(blankHead) {
   const h = i => blankHead ? '' : i;
@@ -162,7 +163,8 @@ function infoSentences(P, skip = []) {
   const out = [];
   for (const [k, v] of P.info || []) {
     if (['Answer', 'Clock', 'Note'].includes(k) || skip.includes(k)) continue;
-    if (k === 'Crib') out.push(v.replace(/\b([A-Z]{2,})\b/g, m => cw(m)));
+    if (k === 'Crib' && P.crib) out.push(esc(v).replace(P.crib.w, m => cw(m)));
+    else if (k === 'Crib') out.push(v.replace(/\b([A-Z]{2,})\b/g, m => cw(m)));
     else if (k === 'Key length') out.push(esc(v));
     else if (k === 'Given') out.push('You are told that ' + esc(v));
     else if (k === 'Polybius keyword') out.push('The Polybius keyword is ' + cw(v) + '.');
@@ -211,19 +213,19 @@ function questionBody(q, P) {
       boxes(P.words.map(wd => wd.map(c => c.c)));
   } else if (t === 'porta') {
     lead = `Decode this quote${by(P)} which has been encoded with the Porta cipher. ${infoSentences(P)}${extra}`;
-    body = boxes(P.words.map(wd => wd.map(c => c.c)));
+    body = boxes(P.words.map(wd => wd.map(c => c.c)), { crib: P.crib });
   } else if (t === 'columnar') {
     lead = `Solve this quote${by(P)} which has been encoded with the Complete Columnar cipher. ${infoSentences(P)}${extra}`;
     body = cline(wrapWords(P.cipher.match(/.{1,5}/g), 54)) + boxes(P.words.map(wd => wd.map(() => ' ')));
   } else if (t === 'nihilist') {
     lead = `Decode this quote${by(P)} which has been encoded with the Nihilist Substitution cipher. ${infoSentences(P)}${extra}`;
-    body = boxes(P.words.map(wd => wd.map(c => c.c)), { wide: 2 }) + `<div class="tside"><div><b>Polybius square</b>${polyGrid(false)}</div></div>`;
+    body = boxes(P.words.map(wd => wd.map(c => c.c)), { wide: 2, crib: P.crib }) + `<div class="tside"><div><b>Polybius square</b>${polyGrid(false)}</div></div>`;
   } else if (t === 'checker') {
     lead = `Decode this quote${by(P)} which has been encoded with the Checkerboard cipher. ${infoSentences(P)}${extra}`;
-    body = boxes(P.words.map(wd => wd.map(c => c.c)), { wide: 2 }) + `<div class="tside"><div><b>Checkerboard</b>${polyGrid(true)}</div></div>`;
+    body = boxes(P.words.map(wd => wd.map(c => c.c)), { wide: 2, crib: P.crib }) + `<div class="tside"><div><b>Checkerboard</b>${polyGrid(true)}</div></div>`;
   } else if (t === 'homo') {
     lead = `Decode this quote${by(P)} which has been encoded with the Homophonic cipher. ${infoSentences(P)}${extra}`;
-    body = boxes(P.words.map(wd => wd.map(c => c.c)), { wide: 2 }) +
+    body = boxes(P.words.map(wd => wd.map(c => c.c)), { wide: 2, crib: P.crib }) +
       `<table class="tft thp"><tr>${[...CB.P25].map(l => `<th>${l === 'I' ? 'I/J' : l}</th>`).join('')}</tr>${[0, 1, 2, 3].map(() => `<tr>${'<td></td>'.repeat(25)}</tr>`).join('')}</table>`;
   }
   return { lead, body };

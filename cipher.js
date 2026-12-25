@@ -111,13 +111,21 @@ function cribWord(r, text, alpha, min) {
   const ws = [...new Set(text.split(' ').filter(w => !/'/.test(w)).map(w => lettersOf(w, alpha)).filter(w => w.length >= min))];
   return ws.length ? pick(r, ws) : null;
 }
+/* Rule: apart from Complete Columnar, a crib's place on the ciphertext must be identified.
+   crib = { w: plaintext, at: first cell, n: number of cells }. */
+const CRIB_UNIT = { bacon: 'groups', frac: 'letters', porta: 'letters', nihilist: 'numbers', checker: 'pairs', homo: 'numbers' };
+function cribText(P) {
+  const { w, at, n } = P.crib, u = CRIB_UNIT[P.type], ct = P.cells.slice(at, at + n).map(c => c.c).join(u === 'letters' ? '' : ' ');
+  return w + (P.type === 'frac' ? ' is in the plaintext. Its Morse code falls under cipher ' : ' is the plaintext for cipher ') + u + ' ' + (at + 1) + '–' + (at + n) + ': ' + ct + '.';
+}
 function finish(P) {
   P.cells = []; for (const w of P.words) for (const c of w) if (c.a !== undefined && !c.p) P.cells.push(c);
   P.cells.forEach((c, i) => c.i = i);
   if (P.answer == null) P.answer = P.cells.map(c => c.a).join('');
   if (P.tol == null) P.tol = 2;
   if (!P.eq) P.eq = 'same';
-  P.info = P.info || []; P.tags = P.tags || [];
+  P.info = P.info || []; if (P.crib) P.info.push(['Crib', cribText(P)]);
+  P.tags = P.tags || [];
   return P;
 }
 
@@ -197,16 +205,16 @@ function genBacon(r, o) {
   else { [A, B] = FAM[variant]; if (r() < 0.5) [A, B] = [B, A]; }
   const cells = [...L].map(ch => { const ab = baconCode(ch); const g = [...ab].map(x => pick(r, x === 'A' ? A : B)); return { c: g.join(''), g, a: ch, ab }; });
   const used = []; for (const c of cells) for (const s of c.g) if (!used.includes(s)) used.push(s);
-  const info = [];
+  const info = []; let crib = null;
   if (variant === 'letters' || o.level === 'state') {
     const first = text.split(' ').map(w => lettersOf(w, AZ)).filter(Boolean)[0] || '';
-    const crib = first.length >= 4 ? first : L.slice(0, 5);
-    info.push(['Crib', 'The plaintext begins with ' + crib + '.']);
+    const w = first.length >= 4 ? first : L.slice(0, 5);
+    crib = { w, at: 0, n: w.length };
   }
   return finish({
     type: 'bacon', name: 'Baconian', mode: 'cell', words: cells.map(c => [c]), quote: q, eq: 'same',
     tags: [variant === 'letters' ? 'Letter groups' : 'Symbol groups', '24-letter table'],
-    base: variant === 'letters' ? 400 : 300, par: 480, info,
+    base: variant === 'letters' ? 400 : 300, par: 480, info, crib,
     syms: used.sort((x, y) => x.localeCompare(y)), symA: A, variant,
     intro: 'Each plaintext letter is five symbols. Split the symbols into an A set and a B set, then read each group in the Baconian table (I/J and U/V share a code).',
   });
@@ -242,7 +250,7 @@ function genFrac(r, o) {
   return finish({
     type: 'frac', name: 'Fractionated Morse', mode: 'fm', words: chunk(cells, 5), sol, quote: q, kw, answer: ws.join(''),
     tags: ['Keyed alphabet', 'Crib ' + crib.length + ' letters'], base: 400, par: 900,
-    info: [['Crib', crib + ' is in the plaintext. Its Morse code falls under cipher letters ' + cFrom + '–' + cTo + '.']],
+    crib: { w: crib, at: cFrom - 1, n: cTo - cFrom + 1 },
     intro: 'The message was turned into Morse (x between letters, xx between words), cut into triplets, and each triplet was swapped for a letter of a keyed alphabet. Type a triplet like .-x under each letter.',
   });
 }
@@ -298,12 +306,12 @@ function genPorta(r, o) {
   const L = lettersOf(norm(q.t), AZ);
   const kw = KWOVR || pick(r, WORDS().KW.filter(w => w.length >= 4 && w.length <= 7));
   const cells = [...L].map((ch, i) => ({ c: portaEnc(ch, kw[i % kw.length]), a: ch }));
-  const info = [];
-  if (state) { info.push(['Crib', 'The plaintext begins with ' + L.slice(0, DIFF === 'standard' ? Math.max(4, kw.length + 1) : Math.max(3, kw.length)) + '.']); }
+  const info = []; let crib = null;
+  if (state) { const w = L.slice(0, DIFF === 'standard' ? Math.max(4, kw.length + 1) : Math.max(3, kw.length)); crib = { w, at: 0, n: w.length }; }
   else info.push(['Keyword', kw]);
   return finish({
     type: 'porta', name: 'Porta', mode: 'cell', words: chunk(cells, 5), quote: q, kw: null, keyword: kw,
-    tags: [state ? 'Cryptanalysis' : 'Key given', 'Period ' + (state ? '?' : kw.length)], base: state ? 450 : 250, par: state ? 900 : 600, info,
+    tags: [state ? 'Cryptanalysis' : 'Key given', 'Period ' + (state ? '?' : kw.length)], base: state ? 450 : 250, par: state ? 900 : 600, info, crib,
     intro: 'Each letter of the repeating keyword picks one row of the Porta table. The table is its own inverse, so decoding uses the same row as encoding.',
   });
 }
@@ -339,16 +347,16 @@ function genNihilist(r, o) {
   const polyKW = KWOVR || pick(r, WORDS().KW), key = (KEY2 && KEY2.length >= 2 ? KEY2 : null) || pick(r, WORDS().KW.filter(w => w.length >= 3 && w.length <= 6 && w !== polyKW));
   const S = sq25(polyKW);
   const cells = [...L].map((ch, i) => ({ c: String(coord(S, ch) + coord(S, key[i % key.length])), a: ch }));
-  const info = [];
+  const info = []; let crib = null;
   if (state) {
     const kl = key.length, lo = Math.max(3, kl - ri(r, 0, 2)), hi = Math.max(lo + 2, kl + ri(r, 0, 2));
     info.push(['Key length', 'The key is between ' + lo + ' and ' + hi + ' letters long.']);
-    info.push(['Crib', 'The plaintext begins with ' + L.slice(0, Math.min(L.length, 2 * key.length)) + '.']);
+    const w = L.slice(0, 2 * key.length); crib = { w, at: 0, n: w.length };
   }
   else { info.push(['Polybius keyword', polyKW]); info.push(['Key', key]); }
   return finish({
     type: 'nihilist', name: 'Nihilist', mode: 'cell', words: chunk(cells, 5), quote: q, eq: 'same', polyKW, key,
-    tags: [state ? 'Cryptanalysis' : 'Keys given', '5×5 Polybius'], base: state ? 450 : 300, par: state ? 1000 : 720, info,
+    tags: [state ? 'Cryptanalysis' : 'Keys given', '5×5 Polybius'], base: state ? 450 : 300, par: state ? 1000 : 720, info, crib,
     intro: 'Each number is a plaintext letter\'s Polybius coordinates (row then column) plus the coordinates of a key letter. Subtract the key, then look up the square. I and J share a cell.',
   });
 }
@@ -361,12 +369,12 @@ function genChecker(r, o) {
   const S = sq25(polyKW), enc = ch => { const i = S.indexOf(ch === 'J' ? 'I' : ch); return rowW[(i / 5) | 0] + colW[i % 5]; };
   const cells = [...L].map(ch => { const p = enc(ch); return { c: p, k: p, a: ch }; });
   const sol = {}; for (const ch of P25) sol[enc(ch)] = ch;
-  const info = [];
-  if (state) { const w = cribWord(r, ij(text), AZ, 5); info.push(['Crib', 'The plaintext contains ' + (DIFF === 'standard' ? (w || L.slice(0, 5)) : (w ? w.slice(0, 5) : L.slice(0, 5))) + '.']); }
+  const info = []; let crib = null;
+  if (state) { let w = cribWord(r, ij(text), AZ, 5) || ij(L).slice(0, 5); if (DIFF !== 'standard') w = w.slice(0, 5); crib = { w, at: ij(L).indexOf(w), n: w.length }; }
   else info.push(['Polybius keyword', polyKW]);
   return finish({
     type: 'checker', name: 'Checkerboard', mode: 'sub', words: chunk(cells, 5), sol, quote: q, eq: 'same', ijTok: true, polyKW, rowW, colW,
-    tags: [state ? 'Cryptanalysis' : 'Polybius key given', 'Two 5-letter keywords'], base: state ? 500 : 350, par: state ? 1000 : 720, info,
+    tags: [state ? 'Cryptanalysis' : 'Polybius key given', 'Two 5-letter keywords'], base: state ? 500 : 350, par: state ? 1000 : 720, info, crib,
     intro: 'A keyed 5×5 square labels its rows with one 5-letter word and its columns with another. Each plaintext letter becomes row letter + column letter. I and J share a cell.',
   });
 }
@@ -381,20 +389,20 @@ function genHomo(r, o) {
   const fmt = n => n === 100 ? '00' : String(n).padStart(2, '0');
   const cells = [...L].map(ch => { const b = ri(r, 0, 3), k = fmt(num(b, ch)); return { c: k, k, a: ch, band: b }; });
   const sol = {}; for (let b = 0; b < 4; b++) for (const ch of P25) sol[fmt(num(b, ch))] = ch;
-  const info = [];
+  const info = []; let crib = null;
   if (state && r() < 0.5) {
     const bs = shuffle(r, [0, 1, 2, 3]).slice(0, 2).sort();
     info.push(['Given', bs.map(b => fmt(25 * b + 1) + '–' + fmt(25 * b + 25) + ' starts at ' + kw[b]).join('; ') + '.']);
   } else {
-    let crib = null, pos = 0, cAt = 0;
+    let w = null, cAt = 0;
     const wl = shuffle(r, text.split(' ').filter(w => !/'/.test(w))); if (DIFF !== 'standard') wl.sort((a, b) => a.length - b.length);
-    for (const w of wl) { const lw = lettersOf(w, AZ); if (lw.length < 4) continue; const at = L.indexOf(lw); if (at < 0) continue; const bands = new Set(cells.slice(at, at + lw.length).map(c => c.band)); if (bands.size >= 2) { crib = lw; cAt = at; break; } }
-    if (!crib) { crib = L.slice(0, 6); cAt = 0; }
-    info.push(['Crib', crib + ' is under numbers ' + (cAt + 1) + '–' + (cAt + crib.length) + ' (counting from the first number).']);
+    for (const x of wl) { const lw = lettersOf(x, AZ); if (lw.length < 4) continue; const at = L.indexOf(lw); if (at < 0) continue; const bands = new Set(cells.slice(at, at + lw.length).map(c => c.band)); if (bands.size >= 2) { w = lw; cAt = at; break; } }
+    if (!w) { w = L.slice(0, 6); cAt = 0; }
+    crib = { w, at: cAt, n: w.length };
   }
   return finish({
     type: 'homo', name: 'Homophonic', mode: 'sub', words: chunk(cells, 5), sol, quote: q, eq: 'same', ijTok: true, kw, hkw: kw,
-    tags: ['4-letter keyword', 'Numbers 01–00'], base: 450, par: 900, info,
+    tags: ['4-letter keyword', 'Numbers 01–00'], base: 450, par: 900, info, crib,
     intro: 'Numbers 01–100 (100 is written 00) are four bands of 25. Each band runs through the 25-letter alphabet (I/J together) starting at one keyword letter. Every letter has four possible numbers.',
   });
 }
@@ -450,5 +458,5 @@ function generate(type, seed, o) {
   return P;
 }
 
-G.CB = { themeOf, hardness, AZ, ES, P25, BAC, rng, hash, norm, lettersOf, keyed, sq25, coord, portaEnc, baconCode, MORSE, TRIP, fmDecode, solveCrypta, EQ, prep, TYPES, generate, shuffle, pick };
+G.CB = { cribText, themeOf, hardness, AZ, ES, P25, BAC, rng, hash, norm, lettersOf, keyed, sq25, coord, portaEnc, baconCode, MORSE, TRIP, fmDecode, solveCrypta, EQ, prep, TYPES, generate, shuffle, pick };
 })(typeof window !== 'undefined' ? window : globalThis);

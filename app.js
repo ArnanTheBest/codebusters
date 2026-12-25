@@ -102,10 +102,17 @@ function fresh(type) {
   U = emptyU(); R = { el: 0, tS: Date.now(), done: false, hints: 0, solved: false, revealed: false, rc: false }; CT = null;
   if (P.type === 'porta' && P.level !== 'state') U.s.pk = P.keyword;
 }
+// Puzzles saved before v20 only described the crib in words; work out where it goes.
+function placeCrib() {
+  const row = !P.crib && P.type !== 'columnar' && P.info.find(([k]) => k === 'Crib'); if (!row) return;
+  const w = (row[1].match(/(?:begins with|contains) ([A-Z]+)/) || row[1].match(/^([A-Z]+) is /) || [])[1], span = row[1].match(/(\d+)–(\d+)/); if (!w) return;
+  const ij = s => s.replace(/J/g, 'I'), at = span ? span[1] - 1 : row[1].includes('begins') ? 0 : ij(P.answer).indexOf(ij(w)); if (at < 0) return;
+  P.crib = { w, at, n: span ? span[2] - at : w.length }; row[1] = CB.cribText(P);
+}
 function openType(type) {
   if (P) persist();
   ST.cur = type; const e = ST.pz[pzKey(type)];
-  if (e && e.P) { P = e.P; U = Object.assign(emptyU(), e.U); R = e.R; R.tS = Date.now(); CT = e.CT || null; }
+  if (e && e.P) { P = e.P; U = Object.assign(emptyU(), e.U); R = e.R; R.tS = Date.now(); CT = e.CT || null; placeCrib(); }
   else fresh(type);
   render(); persist();
 }
@@ -120,8 +127,10 @@ const subCells = () => (P.mode === 'sub' || P.mode === 'fm') && !useAuto();
 function cellHTML(c) {
   const cls = ['cell']; const keyed = (P.mode === 'sub' || P.mode === 'fm') && useAuto();
   if (P.type === 'bacon') cls.push('bac'); else if (P.mode === 'fm') cls.push('fm'); else if (c.c === '') cls.push('blank'); else if (c.c.length === 3) cls.push('n3'); else if (c.c.length === 2) cls.push('n2');
+  const cb = P.crib && c.i >= P.crib.at && c.i < P.crib.at + P.crib.n; if (cb) cls.push('crib');
+  const cl = cb && P.mode !== 'fm' ? `<span class="cb">${P.crib.w[c.i - P.crib.at]}</span>` : '';
   const fq = ST.set.freqAbove && c.c && P.type !== 'columnar' ? `<span class="fq">${P._cnt[c.k || c.c] || ''}</span>` : '';
-  return `<div class="${cls.join(' ')}">${fq}${P.type === 'porta' ? `<span class="kk" data-kk="${c.i}"></span>` : ''}<span class="ct">${esc(c.c) || '&nbsp;'}</span>${P.type === 'bacon' ? `<span class="ab" data-ab="${c.i}"></span>` : ''}<input data-i="${c.i}"${keyed ? ` data-k="${esc(c.k)}"` : ''}${c.k ? ` data-h="${esc(c.k)}"` : ''} maxlength="${P.mode === 'fm' ? 3 : 1}" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="${c.c ? 'Under ' + esc(c.c) : 'Letter ' + (c.i + 1)}"></div>`;
+  return `<div class="${cls.join(' ')}">${cl}${fq}${P.type === 'porta' ? `<span class="kk" data-kk="${c.i}"></span>` : ''}<span class="ct">${esc(c.c) || '&nbsp;'}</span>${P.type === 'bacon' ? `<span class="ab" data-ab="${c.i}"></span>` : ''}<input data-i="${c.i}"${keyed ? ` data-k="${esc(c.k)}"` : ''}${c.k ? ` data-h="${esc(c.k)}"` : ''} maxlength="${P.mode === 'fm' ? 3 : 1}" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="${c.c ? 'Under ' + esc(c.c) : 'Letter ' + (c.i + 1)}"></div>`;
 }
 function givHTML() {
   let h = P.info.filter(([k]) => !HIDE_INFO.includes(k)).map(([k, v]) => `<div><b>${esc(k)}</b>${esc(v)}</div>`).join('');
@@ -350,23 +359,45 @@ document.addEventListener('input', e => {
   if (ST.set.advance && v && (!fm || v.length === 3) && el.closest('#grid')) focusNext(el);
   afterChange(); persistSoon();
 });
+// Arrow keys: left/right go to the previous/next box, up/down to the box above or below, in the quote and in the workspace tables.
+function arrowMove(el, key) {
+  const tbl = el.closest('.ft'), list = tbl ? [...tbl.querySelectorAll('input')] : gridInputs(); let to = null;
+  if (key === 'ArrowRight' || key === 'ArrowLeft') to = list[list.indexOf(el) + (key === 'ArrowRight' ? 1 : -1)];
+  else if (key === 'ArrowUp' || key === 'ArrowDown') {
+    const d = key === 'ArrowDown' ? 1 : -1, a = el.getBoundingClientRect(), mid = r => r.left + r.width / 2;
+    const c = list.map(x => { const r = x.getBoundingClientRect(); return { x, dy: (r.top - a.top) * d, dx: Math.abs(mid(r) - mid(a)) }; }).filter(o => o.dy > a.height / 2);
+    const near = Math.min(...c.map(o => o.dy));
+    const row = c.filter(o => o.dy < near + a.height / 2).sort((p, q) => p.dx - q.dx)[0]; to = row && row.x;
+  } else return false;
+  if (to) {
+    to.focus();
+    if (!tbl) { const over = to.getBoundingClientRect().bottom + 12 - $('#tool').getBoundingClientRect().top; if (over > 0) scrollBy(0, over); }
+  }
+  return true;
+}
+// The cipher letter a box stands for: its own in the quote and most tables, the typed one in the K2 and Homophonic tables.
+function highlight(el) {
+  for (const c of $$('.cell.hl')) c.classList.remove('hl');
+  if (!ST.set.hl) return;
+  if (el.dataset.dg && el.closest('.eqg')) for (const x of $$(`.eqg input[data-el="${CSS.escape(el.dataset.el)}"]`)) if (x !== el) x.parentElement.classList.add('hl');
+  const d = el.dataset, h = d.h !== undefined ? d.h : d.k !== undefined ? d.k : d.kp !== undefined || d.hp !== undefined ? el.value : '';
+  if (h) for (const x of $$(`#grid input[data-h="${CSS.escape(h)}"]`)) x.parentElement.classList.add('hl');
+}
+document.addEventListener('input', e => { const d = e.target.dataset; if (P && (d.kp !== undefined || d.hp !== undefined)) highlight(e.target); });
 document.addEventListener('keydown', e => {
   const el = e.target;
   if (el.dataset && el.dataset.pos !== undefined && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); el.click(); return; }
   if (P && el.id === 'kwIn' && e.key === 'Enter') { e.preventDefault(); check(); return; }
+  if (P && el.tagName === 'INPUT' && el.closest('.ft,#grid') && arrowMove(el, e.key)) { e.preventDefault(); return; }
   if (!P || el.tagName !== 'INPUT' || !el.closest('#grid')) return;
   const list = gridInputs(), i = list.indexOf(el);
   if (e.key === 'Backspace' && !el.value && i > 0) { e.preventDefault(); list[i - 1].focus(); }
-  else if (e.key === 'ArrowRight' && list[i + 1]) { e.preventDefault(); list[i + 1].focus(); }
-  else if (e.key === 'ArrowLeft' && i > 0) { e.preventDefault(); list[i - 1].focus(); }
   else if (e.key === 'Enter') { e.preventDefault(); check(); }
 });
 document.addEventListener('focusin', e => {
   const el = e.target; if (!P || el.tagName !== 'INPUT') return;
   if (el.closest('#grid')) lastFocus = el;
-  for (const c of $$('.cell.hl')) c.classList.remove('hl');
-  if (ST.set.hl && el.dataset.dg && el.closest('.eqg')) for (const x of $$(`.eqg input[data-el="${CSS.escape(el.dataset.el)}"]`)) if (x !== el) x.parentElement.classList.add('hl');
-  if (ST.set.hl && el.dataset.h !== undefined && el.closest('#grid')) for (const x of $$(`#grid input[data-h="${CSS.escape(el.dataset.h)}"]`)) x.parentElement.classList.add('hl');
+  highlight(el);
   if (el.select && el.maxLength && el.maxLength <= 3) el.select();
 });
 document.addEventListener('click', e => {
